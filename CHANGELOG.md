@@ -2,6 +2,12 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.37 - Mouse and keyboard openings moved
+
+- A print of the v0.36 rear panel fitted over the D-sub connectors, with the jack screws through the panel. Held in place by them, the panel showed that the mouse and keyboard sockets were not centred in their openings.
+- The two openings move 0.4 mm towards the upper edge of the board and 0.7 mm away from the board. The offset is measured in photos of the print and is good to about 0.2 mm. The openings are 11.5 mm for a socket of 9.5 mm, so plugs went in before as well.
+- Only the rear panel changes, and only for the DeniseITX.
+
 ## v0.36 - The DeniseITX rear panel closes against the U-bracket
 
 - With the mainboard screwed in, the rear panel stood 1.6 to 1.8 mm off the U-bracket in the middle. The fronts of the connector housings stand 2.8 to 3.1 mm behind the rear edge of the board, which is about 2 mm into the rear panel, and the stacked connectors have a solid front between their two ports that met the panel.

@@ -127,7 +127,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.36"
+VERSION = "v0.37"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -273,8 +273,11 @@ IO_FLANGE, IO_FLANGE_T = 2.0, 1.5  # flange of the shield (no longer used, the s
 # edge, are verified in a test print with plugs in every port. The centres of the D-sub connectors are from a 3D
 # model of the board, which agrees with that print within 0.4 mm. Until v0.35 the D-sub connectors shared two long
 # rectangles, (16.1, 5.0)-(151.25, 18.6) and (16.1, 24.5)-(100.75, 38.1).
+# Mouse and keyboard were at (9.0, 12.35) and (9.0, 27.6) until v0.36. With the panel held by the jack screws of the
+# D-sub connectors, the two sockets sat about 0.4 towards the upper edge of the board and 0.7 further from the board,
+# measured in photos of the v0.36 print. MEASURED IN PHOTOS, about 0.2 either way.
 IO_RECTS = []                                                               # (sx0, sy0, sx1, sy1)
-IO_CIRCLES = [(157.5, 12.9, 7.5), (9.0, 12.35, 11.5), (9.0, 27.6, 11.5)]    # (sx, sy, diameter): audio, mouse, keyboard
+IO_CIRCLES = [(157.5, 12.9, 7.5), (8.6, 13.05, 11.5), (8.6, 28.3, 11.5)]    # (sx, sy, diameter): audio, mouse, keyboard
 # D-sub connectors: (sx, sy, distance between the jack screws). The lower row is 6.35 above the board, the upper 25.40
 IO_DSUB = [(125.53, 12.16, 44.27),                                          # DB23 video
            (84.73, 12.16, 25.0), (84.73, 31.21, 25.0),                      # two DB9, stacked: joystick and mouse
