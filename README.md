@@ -16,9 +16,17 @@ The design is a tribute to the Commodore Amiga 3000 desktop case and to the Chec
 
 A small volume has been desirable but never an absolute goal. Aesthetics and the creator's own configuration and preferences have guided the design.
 
+## Mainboards
+
+The DeniseITX from Enterlogic is the board in focus, and the one the case has been built and test fitted around. The creator also wants owners of the Alicia 1200 to be able to get a case, so `mainboard=alicia_itx` gives a rear panel for that board.
+
+From there it is natural that the tower takes Mini-ITX boards in general, and the Amiga family of Mini-ITX boards in particular. `mainboard=pc_itx` gives a rear panel with the standard I/O aperture and a recess for a loose I/O shield. That is the way in for the next-generation Amiga boards of this size, the Eyetech MicroA1-C and the ACube Sam440ep. The Ironclad boards for MiSTer are in mind as well, and support for them will be developed.
+
+Only the DeniseITX has been tried in the case so far. The room above the board is laid out for the DeniseITX, so check the height of coolers and cards on other boards before printing.
+
 ## Status
 
-Work in progress, version 0.37. The U-bracket has been test printed, which verified the switch plate and the mainboard mounting holes, and the floppy mounting holes are verified with the test gauge. A test print of the rear panel verified the position of the I/O connectors, the Zorro openings and the DC jack, with plugs in every port. Since v0.36 each connector has its own opening and the connector housings sit in pockets on the inside of the rear panel. A print of v0.36 fitted over the D-sub connectors with their jack screws in, and showed that the mouse and keyboard openings were a little off. They were moved in v0.37, which has not been printed yet. The recess for the VGA connector was too shallow at first and has been set with a test gauge. That cut-out is optional and off by default. The front panel, the side panel and the foot have not been printed yet. `mainboard=alicia_itx` gives a rear panel for the Alicia 1200. Its cut-outs follow an I/O shield that was made for the Alicia and is in use with real boards, but they have not been tried with a board in this case yet. Alicia boards exist with two different joystick connectors, chosen with `alicia_backplane`. See [CHANGELOG.md](CHANGELOG.md).
+Work in progress, version 0.37. The U-bracket has been test printed, which verified the switch plate and the mainboard mounting holes, and the floppy mounting holes are verified with the test gauge. A test print of the rear panel verified the position of the I/O connectors, the Zorro openings and the DC jack, with plugs in every port. Since v0.36 each connector has its own opening and the connector housings sit in pockets on the inside of the rear panel. A print of v0.36 fitted over the D-sub connectors with their jack screws in, and showed that the mouse and keyboard openings were a little off. They were moved in v0.37, and a print of that rear panel fits the DeniseITX. The recess for the VGA connector was too shallow at first and has been set with a test gauge. That cut-out is optional and off by default. The front panel, the side panel and the foot have not been printed yet. `mainboard=alicia_itx` gives a rear panel for the Alicia 1200. Its cut-outs follow an I/O shield that was made for the Alicia and is in use with real boards, but they have not been tried with a board in this case yet. Alicia boards exist with two different joystick connectors, chosen with `alicia_backplane`. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Printing
 
