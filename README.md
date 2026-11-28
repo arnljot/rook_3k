@@ -10,7 +10,7 @@ A 3D-printable tower case for the Amiga DeniseITX Mini-ITX mainboard.
 
 ![Rook 3K shaded, seen from the front and from the rear](out/rook3k_shaded.png)
 
-*Renders of the v0.37 CAD model with the default configuration.*
+*Renders of the v0.38 CAD model with the default configuration.*
 
 The design is a tribute to the Commodore Amiga 3000 desktop case and to the Checkmate 1500 Plus case, which is itself a tribute to the same Amiga 3000. The name follows from that: the rook is the tower among the chess pieces, and 3K is 3000.
 
@@ -26,7 +26,7 @@ Only the DeniseITX has been tried in the case so far. The room above the board i
 
 ## Status
 
-Work in progress, version 0.37. The U-bracket has been test printed, which verified the switch plate and the mainboard mounting holes, and the floppy mounting holes are verified with the test gauge. A test print of the rear panel verified the position of the I/O connectors, the Zorro openings and the DC jack, with plugs in every port. Since v0.36 each connector has its own opening and the connector housings sit in pockets on the inside of the rear panel. A print of v0.36 fitted over the D-sub connectors with their jack screws in, and showed that the mouse and keyboard openings were a little off. They were moved in v0.37, and a print of that rear panel fits the DeniseITX. The recess for the VGA connector was too shallow at first and has been set with a test gauge. That cut-out is optional and off by default. The front panel, the side panel and the foot have not been printed yet. `mainboard=alicia_itx` gives a rear panel for the Alicia 1200. Its cut-outs follow an I/O shield that was made for the Alicia and is in use with real boards, but they have not been tried with a board in this case yet. Alicia boards exist with two different joystick connectors, chosen with `alicia_backplane`. See [CHANGELOG.md](CHANGELOG.md).
+Work in progress, version 0.38. A complete case has been printed and assembled around a DeniseITX, at the 117 mm width the case had until v0.37. That verified the switch plate and the mainboard mounting holes in the U-bracket, the rear panel with plugs in every port and the jack screws of the D-sub connectors in, the Zorro openings and the DC jack, the floppy shelf in the side panel, the disk slot and the eject button against a Chinon FZ-354, and the power and reset buttons. It also showed that the case was too narrow for a DeniseITX with an accelerator: a TF534 with a disk on module stands 49 mm above the board and met the floppy drive. Since v0.38 the case is 125 mm wide and keeps 50 mm free above the mainboard, set with `mainboard_clearance`. The LED windows were too short for 5 mm LEDs and are longer. The U-bracket, the front panel, the rear panel and the foot have not been printed at the new width yet. The side panel and the buttons are unchanged. The recess for the VGA connector was too shallow at first and has been set with a test gauge. That cut-out is optional and off by default. `mainboard=alicia_itx` gives a rear panel for the Alicia 1200. Its cut-outs follow an I/O shield that was made for the Alicia and is in use with real boards, but they have not been tried with a board in this case yet. Alicia boards exist with two different joystick connectors, chosen with `alicia_backplane`. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Printing
 
@@ -36,11 +36,11 @@ It should also fit printers with a build volume of about 254 x 254 x 254 mm, suc
 
 | Part | Footprint on the bed | Height |
 |---|---|---|
-| U-bracket | 227 x 196 mm | 113 mm |
+| U-bracket | 227 x 196 mm | 121 mm |
 | Left side panel | 227 x 196 mm | 64 mm |
-| Front panel | 227 x 117 mm | 13 mm |
-| Rear panel | 227 x 117 mm | 13 mm |
-| Foot | 207 x 109 mm | 14 mm |
+| Front panel | 227 x 125 mm | 13 mm |
+| Rear panel | 227 x 125 mm | 13 mm |
+| Foot | 207 x 117 mm | 14 mm |
 
 The longest dimension is 227 mm, which leaves about 13 mm of margin on each side of a 254 mm bed. Things to watch on a smaller printer:
 
@@ -81,9 +81,9 @@ Assembly order matters, because the front and rear panel screws are driven from 
 
 The model is designed for M3 x 3.0 brass heat-set inserts from [CNC Kitchen](https://cnckitchen.com). The insert holes are 4.0 mm in diameter and 4.5 mm deep, with a narrower relief behind the insert for the screw. The `heatinsert_` keys in `config.txt` can be changed to suit other inserts.
 
-The power and reset buttons are intended to press ordinary MX-style mechanical keyboard switches. The two switches snap into a plate in the U-bracket with 14 x 14 mm cut-outs, and the printed buttons sit on the switch stems. Keyboard switches are momentary. The switch plate and the fit of the switches are verified in a test print of the U-bracket, and so are the four mainboard mounting holes. The switch pins point towards the front edge of the mainboard with a few millimetres to spare, so solder the wires to the side of the pins, and clip off the plastic locating pegs on the switch if they are in the way.
+The power and reset buttons are intended to press ordinary MX-style mechanical keyboard switches. The two switches snap into a plate in the U-bracket with 14 x 14 mm cut-outs, and the printed buttons sit on the switch stems. Keyboard switches are momentary. Power sits above reset, and `button_front_order=power_bottom` swaps the two buttons without moving the switches. The switch plate and the fit of the switches are verified in a test print of the U-bracket, and so are the four mainboard mounting holes. The switch pins point towards the front edge of the mainboard with a few millimetres to spare, so solder the wires to the side of the pins, and clip off the plastic locating pegs on the switch if they are in the way.
 
-The front panel is the face plate of the floppy drive, so the eject button is a printed part, `button_eject.step`. A Chinon FZ-354 without face plate has a sheet metal hook where the button goes. The button is a press fit on that hook: a lip goes down behind the bent strip and the tongue of the hook goes up into the button. Put the button on the drive first. Then set the front edge of the side panel against the case and swing the rear edge in, as if it were hinged at the front, so the button threads into its cut-out. The sheet metal measures 0.45 to 0.55 mm, so `eject_test_buttons.step` has the button with 0.5, 0.6 and 0.7 mm slots, marked with one, two and three notches. Print it to find the fit. The buttons stand on end on the plate and need support under the lip. The position of the button and the 2.6 mm between the drive and the front panel are estimates until the drive has been tried in a complete case.
+The front panel is the face plate of the floppy drive, so the eject button is a printed part, `button_eject.step`. A Chinon FZ-354 without face plate has a sheet metal hook where the button goes. The button is a press fit on that hook: a lip goes down behind the bent strip and the tongue of the hook goes up into the button. Put the button on the drive first. Then set the front edge of the side panel against the case and swing the rear edge in, as if it were hinged at the front, so the button threads into its cut-out. The sheet metal measures 0.45 to 0.55 mm, so `eject_test_buttons.step` has the button with 0.5, 0.6 and 0.7 mm slots, marked with one, two and three notches. Print it to find the fit. The buttons stand on end on the plate and need support under the lip. The position of the button and the 2.6 mm between the drive and the front panel are verified in a complete case.
 
 The floppy mounting holes in the side panel shelf are verified with the printed test gauge against a Chinon FZ-354 without face plate. Other drives may have the holes at another height, which is set with `floppy_mount_hole_height` in `config.txt`.
 
@@ -95,7 +95,7 @@ The floppy mounting holes in the side panel shelf are verified with the printed 
 - `src/render.py` draws the pictures on this page from the model.
 - [src/README.md](src/README.md) explains how to run the scripts, which arguments they take and what each option in `config.txt` does.
 - `out/` holds the exported STEP files, one per part plus the full assembly, and the renders.
-- `rook3k_v0.37.3mf` is the Bambu Studio project for v0.37 with the default configuration, for the Bambu Lab H2D.
+- `rook3k_v0.38.3mf` is the Bambu Studio project for v0.38 with the default configuration, for the Bambu Lab H2D.
 - `logo/` holds the logo as SVG: the mark, a lockup with the name, and a badge version for the 25 mm recess in the front panel. The lettering is Space Grotesk, converted to outlines. `rook3k_social_preview.png` is the 1280 x 640 picture used as the social preview of the repository.
 
 ## Trivia

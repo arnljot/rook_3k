@@ -24,12 +24,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # repositor
 # key: default. The type of the default decides how the value in config.txt is parsed.
 CONFIG_DEFAULTS = {
     "mainboard": "denise_itx",
+    "mainboard_clearance": 50.0,
     "alicia_backplane": "standard",
     "alicia_db9_pitch": 15.88,
     "alicia_backplane_cm4_expansion_enable": False,
     "rook_height": 227.0,
     "rook_depth": 211.0,
-    "rook_width": 117.0,
+    "rook_width": 125.0,
     "rook_corner_radius": 4.0,
     "rook_foot_grill_height": 3.0,
     "rook_foot_grill_gap": 2.5,
@@ -43,10 +44,11 @@ CONFIG_DEFAULTS = {
     "pc_badge_recess_enable": True,
     "button_power": "front",
     "button_reset": "front",
+    "button_front_order": "power_top",
     "led_power_enable": True,
     "led_drive_enable": True,
     "led_window_width": 2.2,
-    "led_window_length": 5.0,
+    "led_window_length": 5.4,
     "floppy_legacy_enable": True,
     "floppy_mount_hole_height": 5.0,
     "zorro_slot_1": "open",
@@ -69,6 +71,7 @@ CONFIG_CHOICES = {
     "zorro_slot_2": ("open", "closed", "custom"),
     "button_power": ("front", "front_wide", "back", "back_wide", "none"),
     "button_reset": ("front", "back", "none"),
+    "button_front_order": ("power_top", "power_bottom"),
     "bottom": ("foot_grill", "foot_pads", "none"),
 }
 
@@ -127,7 +130,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.37"
+VERSION = "v0.38"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -236,9 +239,11 @@ elif POWER == "front_wide":
     FRONT_BUTTONS.append(("button_power", BTN_PWR_L + BTN_GAP + BTN_RST_L))
 if RESET == "front":
     FRONT_BUTTONS.append(("button_reset", BTN_RST_L))
+if CFG["button_front_order"] == "power_bottom":
+    FRONT_BUTTONS.reverse()           # the switches stay where they are, so the switch plate is the same either way
 BTN_LENGTHS = [l for _, l in FRONT_BUTTONS]
 if len(FRONT_BUTTONS) == 2:
-    MX_Z = [27.5, 11.5]               # power, reset. 16 mm between centres
+    MX_Z = [27.5, 11.5]               # upper and lower switch. 16 mm between centres
 else:
     MX_Z = [BADGE_Z + BTN_EDGE + l / 2 for l in BTN_LENGTHS]     # a single switch sits centred behind its button
 FOOT_T = 3.0        # foot of the button behind the front panel
@@ -350,6 +355,10 @@ IO_CLEAR = 0.2
 # Rear edge of the PCB to the inside of the rear panel ESTIMATE. Negative for the Alicia, whose edge sits in the pocket
 IO_GAP = IO_POCKET_LEFT - T_REAR + 1.0 if MAINBOARD == "alicia_itx" else 1.0
 COMP_H = 14.0       # tallest ordinary component ESTIMATE
+# Room kept free above the whole mainboard. 50 covers a DeniseITX with an accelerator in the CPU socket: a TF534 on a
+# socket extender with a disk on module on top measures 49 above the board. That stack met the floppy drive in the
+# first complete case, which was 117 wide.
+MB_CLEAR = CFG["mainboard_clearance"]
 # RAM module of the DeniseITX: a SIMM that stands on the board along the upper edge. Modules are usually 25.4 to 26.0
 # high, and the PlusRAM-2 is 25.33. A few are as high as 31.75. Position and seat height from a 3D model of the board.
 RAM_H, RAM_SEAT = 26.0, 0.5          # height of the module, and the lower edge of the module above the board
@@ -361,7 +370,6 @@ FD_W, FD_H, FD_L = 101.6, 25.4, 129.0   # length = 21 + 60 + 30 + 18, measured w
 FD_SLOT_FROM_TOP = 9.0 + 3.3 / 2   # 9 mm from the lid to the disk (measured), plus half the thickness of a disk
 PICO_H, PICO_T, PICO_W = 36.0, 23.0, 45.0   # PicoPSU above the mainboard, thickness, width (measured)
 PICO_OVERHANG = 2.5      # PicoPSU overhang past the front edge of the mainboard (measured, approximate)
-DOM_H = 49.0             # disk on module on the accelerator card, above the mainboard (measured)
 
 # M3 screws. Brass heat-set inserts in blind holes. Defaults for CNC Kitchen M3 x 3.0
 INS_D = CFG["heatinsert_diameter"]
@@ -392,8 +400,10 @@ RIGHT_M = W - LEFT_M - 2 * CHAMFER_W - 14.0
 XC = LEFT_M + CHAMFER_W + 7.0      # centre of the groove and the disk slot
 Z_REC0, Z_REC1 = BOT_M, HB - TOP_M
 Z_GROOVE1 = Z_REC1 - STEEP
-Z_LEDS = [Z_GROOVE1 - LED_TOP_GAP - LED_L / 2 - i * LED_PITCH for i in range(2)]
-Z_SLOT1 = Z_LEDS[-1] - LED_L / 2 - 3.5      # disk slot placed just below the LEDs
+# The LED centres and the disk slot are placed for a 5.0 long window and do not move with led_window_length, so the
+# floppy shelf in the side panel stays where it is.
+Z_LEDS = [Z_GROOVE1 - LED_TOP_GAP - 2.5 - i * LED_PITCH for i in range(2)]
+Z_SLOT1 = Z_LEDS[-1] - 2.5 - 3.5            # disk slot placed just below the LEDs
 ZC_SLOT = Z_SLOT1 - SLOT_L / 2
 
 # Every screw in the case is M3 x 6 with a cylinder head: 3 mm of material under the head and 3 mm in the insert.
@@ -451,7 +461,7 @@ def validate_config():
         d_min = Y_MX_END + PCB_V + IO_GAP + T_REAR
     else:                                              # without switches the PicoPSU overhang sets the limit
         d_min = T_FRONT + 1.0 + PICO_OVERHANG + PCB_V + IO_GAP + T_REAR
-    # width: front layout, rear panel cut-outs, Zorro card height, and floppy next to the PicoPSU
+    # width: front layout, rear panel cut-outs, Zorro card height, and the floppy drive clear of what stands on the mainboard
     w_min = LEFT_M + 2 * CHAMFER_W + GROOVE + BTN_XC + BTN_W / 2 + BTN_EDGE + 2.0
     io_w = (W - T - STANDOFF) - IO_X_MIN                                               # width taken by the I/O cut-outs
     w_min = max(w_min, VENT_X0 + 30.0 + 2.0 + io_w + T + STANDOFF)                     # room for 30 mm wide vents
@@ -460,7 +470,7 @@ def validate_config():
     if any(ZORRO_CARDS):
         w_min = max(w_min, T + 74.0 + 1.5 + PCB_T + STANDOFF + T)                       # 74 mm high Zorro card
     if FLOPPY:
-        w_min = max(w_min, XC - FD_SLOT_FROM_TOP + FD_H + 4.0 + PICO_H + PCB_T + STANDOFF + T)
+        w_min = max(w_min, XC - FD_SLOT_FROM_TOP + FD_H + max(MB_CLEAR, PICO_H + 4.0) + PCB_T + STANDOFF + T)
     for key, val, low in (("rook_height", HB, h_min), ("rook_depth", D, d_min), ("rook_width", W, w_min)):
         if val < low - eps:
             config_error(f"{key}={val:g} is too small, the minimum with this configuration is {low:.1f}")
@@ -490,6 +500,8 @@ def validate_config():
         print(f"warning: the Zorro lips are too narrow for heatinsert_wall_thickness={INS_WALL:g}", file=sys.stderr)
     if not (0.5 <= LED_W <= GROOVE - 2.0 and 0.5 <= LED_L <= LED_PITCH - 1.0):
         config_error(f"led_window_width must be 0.5 to {GROOVE - 2.0:g} and led_window_length 0.5 to {LED_PITCH - 1.0:g}")
+    if not COMP_H <= MB_CLEAR <= 90.0:
+        config_error(f"mainboard_clearance={MB_CLEAR:g} must be between {COMP_H:g} and 90")
     if FLOPPY and not 2.5 <= FD_HOLE_UP <= 12.0:
         config_error(f"floppy_mount_hole_height={FD_HOLE_UP:g} must be between 2.5 and 12.0")
     if not 0.8 - eps <= VGA_REC_LEFT <= 1.2 + eps:
@@ -968,7 +980,7 @@ def tpu_pad(i):
 # ---------------------------------------------------------------- reference volumes (not printed)
 def ref_board():
     pcb = box(X_PCB, X_PCB + PCB_T, Y_PCB_FRONT, Y_PCB_REAR, BOARD_Z0, BOARD_Z0 + PCB_U)
-    comp = box(X_PCB - COMP_H, X_PCB, Y_PCB_FRONT + 2, Y_PCB_REAR, BOARD_Z0 + 2, BOARD_Z0 + PCB_U - 2)
+    comp = box(X_PCB - MB_CLEAR, X_PCB, Y_PCB_FRONT + 2, Y_PCB_REAR, BOARD_Z0 + 2, BOARD_Z0 + PCB_U - 2)
     return pcb, comp
 
 
@@ -1057,7 +1069,7 @@ def check_clearances():
     """Test the reference volumes against each other and stop if two of them occupy the same space.
     Parts that sit on the mainboard are not tested against the mainboard or each other."""
     pcb, comp = ref_board()
-    items = [("the mainboard", pcb, "board"), ("the component zone above the mainboard", comp, "board"),
+    items = [("the mainboard", pcb, "board"), ("the clearance above the mainboard (mainboard_clearance)", comp, "board"),
              ("the PicoPSU", ref_picopsu(), "board")]
     items += [(f"the Zorro card in slot {i + 1}", c, "board") for i, c in zip([i for i, on in enumerate(ZORRO_CARDS) if on], ref_zorro())]
     if CM4:

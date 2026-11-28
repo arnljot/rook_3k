@@ -12,6 +12,12 @@
 #             The cut-outs follow an I/O shield made for the Alicia. Not tried with a board in this case yet.
 mainboard=denise_itx
 
+# Room kept free above the whole mainboard, in mm. The floppy drive hangs over the board, so this sets the
+# minimum width of the case. 50 covers a DeniseITX with an accelerator in the CPU socket: a TF534 on a socket
+# extender with a disk on module on top measures 49. A board with nothing tall on it can do with less,
+# down to 40 before the PicoPSU sets the limit.
+mainboard_clearance=50
+
 # Only for mainboard=alicia_itx. The two joystick ports are one stacked connector, and boards have been built
 # with two different ones. Measure between the centres of the two ports if you are not sure which you have.
 # standard   15.88 mm between the ports, the connector in the bill of materials.
@@ -33,7 +39,7 @@ alicia_backplane_cm4_expansion_enable=false
 # between the pins of the power and reset switches and the mainboard.
 rook_height=227
 rook_depth=211
-rook_width=117
+rook_width=125
 
 # Corner radius seen from the front, 0.5 to 6. 0 gives square corners.
 rook_corner_radius=4
@@ -79,11 +85,17 @@ pc_badge_recess_enable=true
 button_power=front
 button_reset=front
 
+# Which of the two front buttons sits at the top of the pocket. Only matters with both buttons in the front.
+# The switches do not move, so the U-bracket is the same either way.
+#   power_top     Power above reset.
+#   power_bottom  Reset above power.
+button_front_order=power_top
+
 # The two LED windows, power at the top and drive below it. The defaults fit 2 x 5 mm rectangular LEDs.
 led_power_enable=true
 led_drive_enable=true
 led_window_width=2.2
-led_window_length=5
+led_window_length=5.4
 
 # --- Floppy drive ---------------------------------------------------------------
 # Legacy 3.5" floppy drive. false removes the disk slot and the eject cut-out in the front,

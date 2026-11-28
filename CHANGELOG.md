@@ -2,6 +2,16 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.38 - Wider case, with room for an accelerator
+
+- The first complete case was assembled around a DeniseITX. The floppy shelf, the disk slot, the eject button and the power and reset buttons fit. The floppy drive met a disk on module on a TF534 accelerator, which stands 49 mm above the mainboard, and the side panel bulged by almost 4 mm.
+- The model had that height as a constant, but it was never part of the clearance check. The check only knew the PicoPSU at 36 mm.
+- New key `mainboard_clearance`, 50 by default: the room kept free above the whole mainboard. It is part of the clearance check and sets the minimum width when there is a floppy drive.
+- The default width is 125 mm, up from 117. The extra 8 mm is in the right margin of the front. The rear panel openings follow the mainboard and are where they were, measured from the right wall.
+- The LED windows are 5.4 mm long, up from 5.0, which left no clearance for a 5 mm LED. They grow from their centres, so the disk slot and the floppy shelf do not move.
+- New key `button_front_order`: `power_bottom` puts the power button below the reset button. The switches stay where they are, so the U-bracket is the same either way.
+- The U-bracket, the front panel, the rear panel and the foot change with the width. The side panel, the power, reset and eject buttons are the same parts as in v0.37.
+
 ## v0.37 - Mouse and keyboard openings moved
 
 - A print of the v0.36 rear panel fitted over the D-sub connectors, with the jack screws through the panel. Held in place by them, the panel showed that the mouse and keyboard sockets were not centred in their openings.

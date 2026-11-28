@@ -27,12 +27,13 @@ Both scripts read `config.txt` in the repository root. To use another file, add 
 | Key | Default | Meaning |
 |---|---|---|
 | `mainboard` | denise_itx | `denise_itx` has the DeniseITX I/O cut-outs and two Zorro slots. `pc_itx` has a standard ATX aperture for a loose I/O shield and no Zorro slots. `alicia_itx` has I/O cut-outs for the Alicia 1200 and no Zorro slots. Its connectors sit in a pocket on the inside of the rear panel and the board sits 2 mm further back, so the U-bracket differs from the DeniseITX one. The cut-outs follow an I/O shield made for the Alicia, but have not been tried with a board in this case yet, and the script gives a warning. |
+| `mainboard_clearance` | 50 | Room kept free above the whole mainboard, in mm. The floppy drive hangs over the board, so this sets the minimum width. 50 covers a DeniseITX with an accelerator in the CPU socket: a TF534 on a socket extender with a disk on module measures 49. 14 to 90. Below 40 the PicoPSU sets the width instead. |
 | `alicia_backplane` | standard | Only for `mainboard=alicia_itx`. The two joystick ports are one stacked connector, and boards have been built with two different ones. `standard` has 15.88 mm between the ports, which is the connector in the bill of materials. `daredevil` has 19.05 mm. `custom` takes the distance from `alicia_db9_pitch`. |
 | `alicia_db9_pitch` | 15.88 | Distance between the centres of the two joystick ports, 13 to 22. Only used with `alicia_backplane=custom`. |
 | `alicia_backplane_cm4_expansion_enable` | false | Only for `mainboard=alicia_itx`. Openings for HDMI, Ethernet and USB on the PiStorm32-Lite CM4 expansion breakout, and two screw holes for the printed support that carries that board. The board is 55 x 107.5 mm and is included in the clearance check. The support is not part of this project. |
 | `rook_height` | 227 | Outer height without the foot. |
 | `rook_depth` | 211 | Outer depth. The minimum is 210, which gives a warning because it leaves no room between the switch pins and the edge of the mainboard. It has been built and works, as the pins end below the board. |
-| `rook_width` | 117 | Outer width. |
+| `rook_width` | 125 | Outer width. With a floppy drive the minimum follows from `mainboard_clearance`. |
 | `rook_corner_radius` | 4 | Corner radius seen from the front, 0.5 to 6. 0 gives square corners. |
 | `bottom` | foot_grill | `foot_grill` is one grill foot under the whole case. `foot_pads` gives four round feet with a recess for a TPU pad, and the pads. `none` leaves the bottom bare. |
 | `bottom_pad_height`, `bottom_pad_diameter` | 10, 18 | Size of the feet for `foot_pads`. |
@@ -44,8 +45,9 @@ Both scripts read `config.txt` in the repository root. To use another file, add 
 | `pc_badge_recess_enable` | true | Recess for a 25 x 25 mm case badge. |
 | `button_power` | front | `front`, `front_wide`, `back`, `back_wide` or `none`. A wide button fills the pocket and needs the reset button on the other side or absent. The `back` values are planned and not available yet. `none` gives a warning, since the DeniseITX needs a pulse on its power input to turn on. |
 | `button_reset` | front | `front`, `back` or `none`. `back` is planned. With no button in the front, the pocket and the switch plate are left out. |
+| `button_front_order` | power_top | `power_top` puts power above reset in the front pocket, `power_bottom` the other way round. Only matters with both buttons in the front. The switches do not move, so the U-bracket is the same either way. |
 | `led_power_enable`, `led_drive_enable` | true, true | The power LED window and the drive LED window below it. |
-| `led_window_width`, `led_window_length` | 2.2, 5 | Size of the LED windows. The defaults fit 2 x 5 mm rectangular LEDs. |
+| `led_window_width`, `led_window_length` | 2.2, 5.4 | Size of the LED windows. The defaults fit 2 x 5 mm rectangular LEDs with a little clearance. The windows grow from their centres, so the disk slot does not move. |
 | `floppy_legacy_enable` | true | Legacy 3.5" floppy drive. `false` removes the disk slot, the eject button and its cut-out, the shelf on the side panel and the test gauge. |
 | `floppy_mount_hole_height` | 5 | Height of the mounting holes above the bottom plate of the drive. |
 | `zorro_slot_1`, `zorro_slot_2` | open, open | Slot 1 is the lower one. `open` is an opening with a lip and a blanking cover, `closed` is solid panel, `custom` is solid panel with your own cut-outs, see below. |
@@ -69,7 +71,7 @@ An optional `custom1_add.step` is joined to the panel after the cut, for a lip o
 
 ### Clearance check
 
-Before anything is written, the reference volumes are tested against each other: mainboard, PicoPSU, Zorro cards, the RAM module of the DeniseITX, floppy drive, SSD and the switches behind the buttons. If two of them occupy the same space the script stops and names them. The check is only as good as the volumes, which are simple boxes.
+Before anything is written, the reference volumes are tested against each other: mainboard, the clearance above it, PicoPSU, Zorro cards, the RAM module of the DeniseITX, floppy drive, SSD and the switches behind the buttons. If two of them occupy the same space the script stops and names them. The check is only as good as the volumes, which are simple boxes.
 
 ## make_3mf.py
 
