@@ -69,7 +69,8 @@ def sheet(views, path):
 
 def reference_volumes():
     pcb, _ = d.ref_board()
-    refs = [m.val() for m in d.ref_mx()] + [pcb.val(), d.ref_picopsu().val()] + [c.val() for c in d.ref_zorro()]
+    psu = d.ref_flexatx() if d.FLEX else d.ref_picopsu()
+    refs = [m.val() for m in d.ref_mx()] + [pcb.val(), psu.val()] + [c.val() for c in d.ref_zorro()]
     if d.FLOPPY:
         refs.append(d.ref_floppy().val())
     if d.SSD:
@@ -114,13 +115,16 @@ def polydata(shape):
     return nrm.GetOutput(), clean.GetOutput()
 
 
-def shaded_view(eye, size=(2800, 3400), dist=820):
-    """The whole case seen from the direction eye, rendered at twice the final size."""
+def shaded_view(eye, size=(2800, 3400), dist=820, extra=(), points=None):
+    """The whole case seen from the direction eye, rendered at twice the final size.
+    extra is a list of (shape, colour) drawn with the parts. With points, a list of positions in the model, the
+    result is the picture and where those positions fall in it."""
     ren = vtk.vtkRenderer(); ren.SetBackground(0.93, 0.93, 0.92); ren.SetBackground2(0.99, 0.99, 0.98); ren.GradientBackgroundOn()
-    for name, shape in PARTS.items():
-        smooth, raw = polydata(shape)
+    for name, shape in list(PARTS.items()) + [(None, e) for e in extra]:
+        colour = COLOUR.get(d.base_name(name), BEIGE) if name else shape[1]
+        smooth, raw = polydata(shape if name else shape[0])
         mp = vtk.vtkPolyDataMapper(); mp.SetInputData(smooth); a = vtk.vtkActor(); a.SetMapper(mp)
-        p = a.GetProperty(); p.SetColor(*COLOUR.get(d.base_name(name), BEIGE))
+        p = a.GetProperty(); p.SetColor(*colour)
         p.SetAmbient(0.34); p.SetDiffuse(0.70); p.SetSpecular(0.10); p.SetSpecularPower(18)
         ren.AddActor(a)
         fe = vtk.vtkFeatureEdges(); fe.SetInputData(raw); fe.BoundaryEdgesOff(); fe.NonManifoldEdgesOff(); fe.ManifoldEdgesOff()
@@ -160,7 +164,13 @@ def shaded_view(eye, size=(2800, 3400), dist=820):
     inside = Image.fromarray(((depth < 0.9999) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(61)).filter(ImageFilter.GaussianBlur(14))
     k = (np.asarray(inside, np.float32) / 255.0)[..., None]
     ratio = np.clip(occluded / np.maximum(plain, 1.0), 0.0, 1.0)
-    return Image.fromarray(np.clip(plain * (1.0 - k + k * ratio), 0, 255).astype(np.uint8))
+    picture = Image.fromarray(np.clip(plain * (1.0 - k + k * ratio), 0, 255).astype(np.uint8))
+    if points is None:
+        return picture
+    co = vtk.vtkCoordinate(); co.SetCoordinateSystemToWorld(); where = []
+    for pt in points:
+        co.SetValue(*pt); x, y = co.GetComputedDoubleDisplayValue(ren); where.append((x, size[1] - y))
+    return picture, where
 
 
 def shaded_picture():

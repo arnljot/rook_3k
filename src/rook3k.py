@@ -29,6 +29,7 @@ CONFIG_DEFAULTS = {
     "alicia_db9_pitch": 15.88,
     "alicia_backplane_cm4_expansion_enable": False,
     "case_orientation": "tower",
+    "psu": "pico",
     "rook_height": 227.0,
     "rook_depth": 211.0,
     "rook_width": 125.0,
@@ -68,6 +69,7 @@ CONFIG_DEFAULTS = {
 CONFIG_CHOICES = {
     "mainboard": ("denise_itx", "pc_itx", "alicia_itx"),
     "case_orientation": ("tower", "desktop"),
+    "psu": ("pico", "flexatx_top", "flexatx_bottom"),
     "alicia_backplane": ("standard", "daredevil", "custom"),
     "zorro_slot_1": ("open", "closed", "custom"),
     "zorro_slot_2": ("open", "closed", "custom"),
@@ -132,7 +134,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.39"
+VERSION = "v0.40"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -190,7 +192,13 @@ SIDE_M = (W - 14.0 - 2 * CHAMFER_W) / 2   # flat margin left/right when the fiel
 LEFT_M = 22.0       # flat margin to the left of the chamfer field. Equal to TOP_M, so the field sits towards the left
 BTN_RIGHT = True   # buttons at the right edge instead of the left
 BADGE_RIGHT = True # badge at the bottom right instead of the left
-TOP_M = 22.0        # flat margin, top
+# Power supply. pico is a PicoPSU in the ATX connector of the mainboard, fed through the DC jack in the rear panel.
+# A Flex ATX supply lies across the case at the rear, above or below the mainboard, and the case has to be taller.
+PSU = CFG["psu"]
+FLEX = PSU != "pico"
+FLEX_W, FLEX_H, FLEX_L = 81.5, 40.5, 150.0     # Flex ATX: width and height of the face, and length
+FLEX_REST = 3.0     # the ledge or the rails the supply rests on
+TOP_M = 22.0 + (12.5 if PSU == "flexatx_top" else 0.0)   # flat margin, top. The floppy drive hangs below a supply at the top
 BOT_M = 45.0        # flat margin, bottom
 GROOVE = 14.0       # flat groove at the bottom of the chamfer
 STEEP = 4.0         # width of the steep chamfer at top and bottom
@@ -274,7 +282,14 @@ LED_W, LED_L = CFG["led_window_width"], CFG["led_window_length"]    # LED window
 PCB_U, PCB_V = (170.0, 170.0) if MAINBOARD == "pc_itx" else (172.91, 171.58)
 PCB_T = 1.6
 STANDOFF = 6.0
-BOARD_Z0 = 15.0     # Zorro edge of the board above the bottom of the body
+_RIB_H = max(10.0, CFG["heatinsert_diameter"] + 2 * CFG["heatinsert_wall_thickness"] + 2.0)
+# Zorro edge of the board above the bottom of the body. A Flex ATX supply at the bottom lies above the lower ribs, and
+# the board is lifted over it with room for the lips of the Zorro covers
+BOARD_Z0 = (T + _RIB_H + 0.5 + FLEX_H + 6.0) if PSU == "flexatx_bottom" else 15.0
+# Flex ATX supply: against the right wall, with its face on the inside of the rear panel and clear of the ribs
+FLEX_X1 = W - T - 0.5
+FLEX_X0 = FLEX_X1 - FLEX_W
+FLEX_Z0 = (T + _RIB_H + 0.5) if PSU == "flexatx_bottom" else (HB - T - _RIB_H - 0.5 - FLEX_H)
 IO_AP_W, IO_AP_H = 158.75, 44.45   # ATX I/O aperture
 IO_BELOW_PCB = 2.24                # edge of the aperture below the underside of the PCB (ATX)
 IO_CENTER_U = 92.2                 # centre of the aperture measured from the Zorro edge. Fitted to a picture of the board, verified in a test print of the rear panel
@@ -464,6 +479,8 @@ def validate_config():
     h_min = BOARD_Z0 + PCB_U + RIB_H + T + 1.0
     if FLOPPY:
         h_min = max(h_min, BOT_M + TOP_M + 2 * STEEP + LED_TOP_GAP + LED_L + LED_PITCH + 3.5 + SLOT_L)
+    if PSU == "flexatx_top":      # above the mainboard: the ledge, the supply, and the upper ribs
+        h_min = max(h_min, BOARD_Z0 + PCB_U + 1.0 + FLEX_REST + FLEX_H + 0.5 + RIB_H + T)
     # depth: the front edge of the mainboard must sit behind the pins of the power and reset switches
     if BTN_LENGTHS:
         # the pin tips of the switches level with the front edge of the mainboard. Built and found to work with a
@@ -481,6 +498,9 @@ def validate_config():
         w_min = max(w_min, T + 74.0 + 1.5 + PCB_T + STANDOFF + T)                       # 74 mm high Zorro card
     if FLOPPY:
         w_min = max(w_min, XC - FD_SLOT_FROM_TOP + FD_H + max(MB_CLEAR, PICO_H + 4.0) + PCB_T + STANDOFF + T)
+    if FLEX:
+        d_min = max(d_min, Y_MX_END + 3.0 + FLEX_L + T_REAR if BTN_LENGTHS else T_FRONT + 20.0 + FLEX_L + T_REAR)
+        w_min = max(w_min, T + 0.5 + FLEX_W + 0.5 + T)
     for key, val, low in (("rook_height", HB, h_min), ("rook_depth", D, d_min), ("rook_width", W, w_min)):
         if val < low - eps:
             config_error(f"{key}={val:g} is too small, the minimum with this configuration is {low:.1f}")
@@ -750,6 +770,16 @@ def u_bracket():
         y, z = Y_PCB_REAR - vv, BOARD_Z0 + uu
         u = u.union(cyl((W - T - STANDOFF, y, z), (1, 0, 0), INS_BOSS_R, STANDOFF + 0.5))
         u = u.cut(insert_hole((W - T - STANDOFF, y, z), (1, 0, 0), ext=3.0))
+    if PSU == "flexatx_top":
+        # ledge on the right wall that the supply rests on
+        u = u.union(box(W - T - 6.0, W - T + 0.1, Y_TUBE1 - FLEX_L + 6.0, Y_TUBE1 - RIB_D - 1.0, FLEX_Z0 - FLEX_REST, FLEX_Z0))
+    if PSU == "flexatx_bottom":
+        # two rails on the bottom wall that the supply rests on. One side slopes, so they print without support
+        h = FLEX_Z0 - T
+        for x in (FLEX_X0 + 6.0, FLEX_X1 - 4.0 - h - 6.0):
+            pts = [(x, T - 0.1), (x + 4.0 + h, T - 0.1), (x + 4.0, FLEX_Z0), (x, FLEX_Z0)]
+            u = u.union(cq.Workplane("XZ").polyline(pts).close().extrude(-(FLEX_L - 6.0 - RIB_D - 1.0))
+                        .translate((0, Y_TUBE1 - FLEX_L + 6.0, 0)))
     if DESKTOP:
         # air intake in the right wall, under the mainboard and between its two rows of standoffs
         z0 = BOARD_Z0 + min(uu for uu, _ in ITX_HOLES) + INS_BOSS_R + 2.5
@@ -908,7 +938,15 @@ def rear_panel():
         p = p.union(box(LIP_X0, LIP_X1, Y_TUBE1 - LIP_D, Y_TUBE1 + 0.1, zp + LIP_Z[0], zp + LIP_Z[1]))
         p = p.cut(insert_hole((LIP_X0, Y_TUBE1 - LIP_HOLE_IN, zp + LIP_HOLE_DZ), (1, 0, 0), ext=1.0))
     # DC jack and VGA to the left of the mainboard
-    if CFG["back_port_dc_enable"]:
+    if FLEX:
+        # Opening for the face of a Flex ATX supply, with four screw holes. ESTIMATE from a drawing of one supply: the
+        # holes 32 apart and 4.4 from the short ends, and an opening that clears them. Not tried with a supply.
+        xc, zc = (FLEX_X0 + FLEX_X1) / 2, FLEX_Z0 + FLEX_H / 2
+        p = p.cut(box(xc - FLEX_W / 2 + 8.0, xc + FLEX_W / 2 - 8.0, y0, y1, zc - 17.0, zc + 17.0).edges("|Y").fillet(2.0))
+        for dx in (-FLEX_W / 2 + 4.4, FLEX_W / 2 - 4.4):
+            for dz in (-16.0, 16.0):
+                p = p.cut(cyl((xc + dx, y0, zc + dz), (0, 1, 0), CLEAR / 2, T_REAR + 2))
+    if CFG["back_port_dc_enable"] and not FLEX:
         p = p.cut(cyl((DC_X, y0, DC_Z), (0, 1, 0), DC_D / 2, T_REAR + 2))
         p = p.cut(cyl((DC_X, y0, DC_Z), (0, 1, 0), max(DC_REC_D, DC_D + 4.0) / 2, 1 + T_REAR - DC_REC_LEFT))
     if CFG["back_port_vga_enable"]:
@@ -919,7 +957,8 @@ def rear_panel():
             p = p.cut(cyl((VGA_X + dx, y0, VGA_Z), (0, 1, 0), 1.6, T_REAR + 2))
     # exhaust vents at the upper left
     z = 125.0
-    while z < HB - 16:
+    z_end = min(HB - 16, FLEX_Z0 - 6.0) if (PSU == "flexatx_top" and FLEX_X0 < VENT_X1 + 3.0) else HB - 16
+    while z < z_end:
         p = p.cut(box(VENT_X0, VENT_X1, y0, y1, z, z + 3.0))
         z += 7.0
     # bosses with an insert each, for the screws that come from the inside through the ribs of the U-bracket
@@ -1037,6 +1076,10 @@ def ref_picopsu():
                BOARD_Z0 + 103.0, BOARD_Z0 + 103.0 + PICO_W)
 
 
+def ref_flexatx():
+    return box(FLEX_X0, FLEX_X1, Y_TUBE1 - FLEX_L, Y_TUBE1, FLEX_Z0, FLEX_Z0 + FLEX_H)
+
+
 def ref_zorro():
     # TandemIDE 129 x 74 in slot 1, network card 134 x 53 in slot 2. Centred on the Zorro connector (26..157 from the rear edge, ESTIMATE)
     cards = []
@@ -1105,8 +1148,8 @@ def check_clearances():
     """Test the reference volumes against each other and stop if two of them occupy the same space.
     Parts that sit on the mainboard are not tested against the mainboard or each other."""
     pcb, comp = ref_board()
-    items = [("the mainboard", pcb, "board"), ("the clearance above the mainboard (mainboard_clearance)", comp, "board"),
-             ("the PicoPSU", ref_picopsu(), "board")]
+    items = [("the mainboard", pcb, "board"), ("the clearance above the mainboard (mainboard_clearance)", comp, "board")]
+    items.append(("the Flex ATX power supply", ref_flexatx(), None) if FLEX else ("the PicoPSU", ref_picopsu(), "board"))
     items += [(f"the Zorro card in slot {i + 1}", c, "board") for i, c in zip([i for i, on in enumerate(ZORRO_CARDS) if on], ref_zorro())]
     if CM4:
         items.append(("the CM4 expansion board", ref_cm4(), "board"))
@@ -1186,7 +1229,10 @@ if __name__ == "__main__":
     for i, m in enumerate(ref_mx()):
         asm.add(m, name=f"REF_mx{i+1}", color=cq.Color(0.2, 0.2, 0.2))
     asm.add(ref_sd_zone(), name="REF_sd_zone", color=cq.Color(0.2, 0.5, 0.9, 0.3))
-    asm.add(ref_picopsu(), name="REF_picopsu", color=cq.Color(0.9, 0.8, 0.1))
+    if FLEX:
+        asm.add(ref_flexatx(), name="REF_flexatx_psu", color=cq.Color(0.5, 0.5, 0.55))
+    else:
+        asm.add(ref_picopsu(), name="REF_picopsu", color=cq.Color(0.9, 0.8, 0.1))
     for i, c in enumerate(ref_zorro()):
         asm.add(c, name=f"REF_zorro{i+1}", color=cq.Color(0.1, 0.6, 0.2))
     if SSD:

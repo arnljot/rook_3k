@@ -2,6 +2,17 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.40 - Flex ATX power supply
+
+- New key `psu`: `pico`, `flexatx_top` or `flexatx_bottom`. `pico` is the default and gives the case as before.
+- A Flex ATX supply, 81.5 x 40.5 x 150 mm, lies across the case at the rear, against the right wall and clear of the ribs, so the rear panel is held as before. It does not fit in the default case, so these variants raise the minimum height.
+- `flexatx_top`: the supply rests on a ledge above the mainboard. The minimum height is 246 mm, and the disk slot sits 12.5 mm lower in the front so the floppy drive hangs below the supply.
+- `flexatx_bottom`: the supply rests on two rails above the bottom wall, and the mainboard, the Zorro slots and the I/O openings are lifted 45 mm over it. The minimum height is 247 mm.
+- The rear panel gets an opening for the face of the supply with four screw holes, and the DC jack is left out. The opening and the holes are estimates from a drawing of one supply and have not been tried with one.
+- The supply is a reference volume in the clearance check, in place of the PicoPSU.
+- New script `src/dimension_picture.py` draws the case with its outer dimensions. The first three pictures are in the new folder `images/`: the default tower and the two Flex ATX towers.
+- No printed part of the default case changes.
+
 ## v0.39 - Desktop orientation
 
 - New key `case_orientation`, `tower` or `desktop`. A desktop case is the same case laid on its right side, with the mainboard flat at the bottom and the disk slot lying down.

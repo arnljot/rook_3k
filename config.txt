@@ -40,6 +40,16 @@ alicia_backplane_cm4_expansion_enable=false
 # the tower. A desktop case is a special mode of the tower: a tower that has fallen over.
 case_orientation=tower
 
+# Power supply.
+#   pico            A PicoPSU in the ATX connector of the mainboard, fed through the DC jack in the rear panel.
+#   flexatx_top     A Flex ATX supply (81.5 x 40.5 x 150 mm) lying across the case above the mainboard.
+#                   Needs rook_height of at least 246. The disk slot sits 12.5 mm lower in the front.
+#   flexatx_bottom  A Flex ATX supply lying across the case below the mainboard, which is lifted over it.
+#                   Needs rook_height of at least 247.
+# With a Flex ATX supply the rear panel has an opening for its face and no DC jack. The opening and its
+# screw holes are estimates from a drawing and have not been tried with a supply.
+psu=pico
+
 # Outer height (without the foot), depth and width of the case.
 # Minimum sizes apply and depend on the options below. The script stops with an error if a value
 # is too low, and warns if the case exceeds the Bambu Lab H2D single nozzle volume (325 x 320 x 325).
