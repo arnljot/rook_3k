@@ -31,6 +31,7 @@ Both scripts read `config.txt` in the repository root. To use another file, add 
 | `alicia_backplane` | standard | Only for `mainboard=alicia_itx`. The two joystick ports are one stacked connector, and boards have been built with two different ones. `standard` has 15.88 mm between the ports, which is the connector in the bill of materials. `daredevil` has 19.05 mm. `custom` takes the distance from `alicia_db9_pitch`. |
 | `alicia_db9_pitch` | 15.88 | Distance between the centres of the two joystick ports, 13 to 22. Only used with `alicia_backplane=custom`. |
 | `alicia_backplane_cm4_expansion_enable` | false | Only for `mainboard=alicia_itx`. Openings for HDMI, Ethernet and USB on the PiStorm32-Lite CM4 expansion breakout, and two screw holes for the printed support that carries that board. The board is 55 x 107.5 mm and is included in the clearance check. The support is not part of this project. |
+| `case_orientation` | tower | `tower` stands upright on the foot under the bottom wall. `desktop` is the same case laid on its right side: the foot and the air intake move to the right wall, and the foot is as large as that wall. Every other option that says left, right, top, bottom, height or width means the tower. The STEP files stay in tower coordinates, the renders show the case the way it stands, and the 3MF lays the foot flat. |
 | `rook_height` | 227 | Outer height without the foot. |
 | `rook_depth` | 211 | Outer depth. The minimum is 210, which gives a warning because it leaves no room between the switch pins and the edge of the mainboard. It has been built and works, as the pins end below the board. |
 | `rook_width` | 125 | Outer width. With a floppy drive the minimum follows from `mainboard_clearance`. |
@@ -71,7 +72,7 @@ An optional `custom1_add.step` is joined to the panel after the cut, for a lip o
 
 ### Clearance check
 
-Before anything is written, the reference volumes are tested against each other: mainboard, the clearance above it, PicoPSU, Zorro cards, the RAM module of the DeniseITX, floppy drive, SSD and the switches behind the buttons. If two of them occupy the same space the script stops and names them. The check is only as good as the volumes, which are simple boxes.
+Before anything is written, the reference volumes are tested against each other: mainboard, the clearance above it, PicoPSU, Zorro cards, the RAM module of the DeniseITX, floppy drive, SSD, the switches behind the buttons and the heads of the screws that hold the foot. If two of them occupy the same space the script stops and names them. The check is only as good as the volumes, which are simple boxes.
 
 ## make_3mf.py
 

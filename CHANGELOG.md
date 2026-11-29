@@ -2,6 +2,14 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.39 - Desktop orientation
+
+- New key `case_orientation`, `tower` or `desktop`. A desktop case is the same case laid on its right side, with the mainboard flat at the bottom and the disk slot lying down.
+- In a desktop case the foot sits on the right wall and is as large as that wall, 219 x 207 mm. The air intake is in the right wall, under the mainboard and between its two rows of standoffs. The bottom wall of the tower is then closed. The four foot screws are outside the mainboard, below its lower edge and above its upper edge. `bottom=foot_pads` follows in the same way.
+- The model is still built as a tower, and every option that says left, right, top, bottom, height or width means the tower. The STEP files are in tower coordinates. The renders show a desktop case the way it stands, and the 3MF lays its foot flat on the plate.
+- Only the U-bracket and the foot differ between the two orientations. The desktop case has not been printed.
+- Fix for the tower as well: the head of the front right foot screw met the switch plate and the lower switch. The two front foot screws move from 27 to 44 mm behind the front, so the U-bracket and the foot of v0.39 do not match those of v0.38. The heads of the foot screws are now part of the clearance check.
+
 ## v0.38 - Wider case, with room for an accelerator
 
 - The first complete case was assembled around a DeniseITX. The floppy shelf, the disk slot, the eject button and the power and reset buttons fit. The floppy drive met a disk on module on a TF534 accelerator, which stands 49 mm above the mainboard, and the side panel bulged by almost 4 mm.

@@ -17,7 +17,13 @@ import rook3k as d
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(d.ROOT, "out")
 TMP = tempfile.mkdtemp()
-PARTS = {n: f().val() for n, (f, _) in d.PARTS.items()}
+def stand(s):
+    """The model is built as a tower. A desktop case is drawn the way it stands: laid on its right side."""
+    return s.rotate((0, 0, 0), (0, 1, 0), 90).translate((0, 0, d.W)) if d.DESKTOP else s
+
+
+SIZE = (d.HB, d.D, d.W) if d.DESKTOP else (d.W, d.D, d.HB)      # width, depth and height as the case stands
+PARTS = {n: stand(f().val()) for n, (f, _) in d.PARTS.items()}
 d.check_clearances()
 
 
@@ -68,7 +74,7 @@ def reference_volumes():
         refs.append(d.ref_floppy().val())
     if d.SSD:
         refs.append(d.ref_ssd().val())
-    return refs
+    return [stand(r) for r in refs]
 
 
 def line_drawings():
@@ -123,7 +129,7 @@ def shaded_view(eye, size=(2800, 3400), dist=820):
         ea = vtk.vtkActor(); ea.SetMapper(em)
         ea.GetProperty().SetColor(0.28, 0.27, 0.25); ea.GetProperty().SetLineWidth(2.4); ea.GetProperty().SetOpacity(0.55)
         ren.AddActor(ea)
-    c = np.array([d.W / 2, d.D / 2, d.HB / 2 - 7.0]); e = np.array(eye, float); e /= np.linalg.norm(e)
+    c = np.array([SIZE[0] / 2, SIZE[1] / 2, SIZE[2] / 2 - 7.0]); e = np.array(eye, float); e /= np.linalg.norm(e)
     cam = ren.GetActiveCamera(); cam.SetFocalPoint(*c); cam.SetPosition(*(c + e * dist)); cam.SetViewUp(0, 0, 1); cam.SetViewAngle(28)
     ren.ResetCameraClippingRange()
     # three lights that follow the camera: a key light, a fill light and one from above

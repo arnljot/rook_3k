@@ -10,7 +10,7 @@ A 3D-printable tower case for the Amiga DeniseITX Mini-ITX mainboard.
 
 ![Rook 3K shaded, seen from the front and from the rear](out/rook3k_shaded.png)
 
-*Renders of the v0.38 CAD model with the default configuration.*
+*Renders of the v0.39 CAD model with the default configuration.*
 
 The design is a tribute to the Commodore Amiga 3000 desktop case and to the Checkmate 1500 Plus case, which is itself a tribute to the same Amiga 3000. The name follows from that: the rook is the tower among the chess pieces, and 3K is 3000.
 
@@ -24,9 +24,19 @@ From there it is natural that the tower takes Mini-ITX boards in general, and th
 
 Only the DeniseITX has been tried in the case so far. The room above the board is laid out for the DeniseITX, so check the height of coolers and cards on other boards before printing.
 
+## Tower or desktop
+
+![Rook 3K as a desktop case, seen from the front and from the rear](out/rook3k_desktop.png)
+
+*Render with `case_orientation=desktop`.*
+
+`case_orientation=desktop` gives the same case laid on its right side, with the mainboard flat at the bottom and the disk slot lying down. The foot and the air intake move from the bottom wall to the right wall, which is the wall the mainboard is mounted on, and the foot is as large as that wall. Only the U-bracket and the foot differ from the tower.
+
+The model is always built as a tower, and every option that says left, right, top, bottom, height or width means the tower. The desktop case is a special mode of it: a tower that has fallen over.
+
 ## Status
 
-Work in progress, version 0.38. A complete case has been printed and assembled around a DeniseITX, at the 117 mm width the case had until v0.37. That verified the switch plate and the mainboard mounting holes in the U-bracket, the rear panel with plugs in every port and the jack screws of the D-sub connectors in, the Zorro openings and the DC jack, the floppy shelf in the side panel, the disk slot and the eject button against a Chinon FZ-354, and the power and reset buttons. It also showed that the case was too narrow for a DeniseITX with an accelerator: a TF534 with a disk on module stands 49 mm above the board and met the floppy drive. Since v0.38 the case is 125 mm wide and keeps 50 mm free above the mainboard, set with `mainboard_clearance`. The LED windows were too short for 5 mm LEDs and are longer. The U-bracket, the front panel, the rear panel and the foot have not been printed at the new width yet. The side panel and the buttons are unchanged. The recess for the VGA connector was too shallow at first and has been set with a test gauge. That cut-out is optional and off by default. `mainboard=alicia_itx` gives a rear panel for the Alicia 1200. Its cut-outs follow an I/O shield that was made for the Alicia and is in use with real boards, but they have not been tried with a board in this case yet. Alicia boards exist with two different joystick connectors, chosen with `alicia_backplane`. See [CHANGELOG.md](CHANGELOG.md).
+Work in progress, version 0.39. A complete case has been printed and assembled around a DeniseITX, at the 117 mm width the case had until v0.37. That verified the switch plate and the mainboard mounting holes in the U-bracket, the rear panel with plugs in every port and the jack screws of the D-sub connectors in, the Zorro openings and the DC jack, the floppy shelf in the side panel, the disk slot and the eject button against a Chinon FZ-354, and the power and reset buttons. It also showed that the case was too narrow for a DeniseITX with an accelerator: a TF534 with a disk on module stands 49 mm above the board and met the floppy drive. Since v0.38 the case is 125 mm wide and keeps 50 mm free above the mainboard, set with `mainboard_clearance`. The LED windows were too short for 5 mm LEDs and are longer. The U-bracket, the front panel, the rear panel and the foot have not been printed at the new width yet. The side panel and the buttons are unchanged. In v0.39 the two front screws of the foot moved 17 mm back, because the head of the right one met the lower switch. The desktop orientation is new in v0.39 and has not been printed. The recess for the VGA connector was too shallow at first and has been set with a test gauge. That cut-out is optional and off by default. `mainboard=alicia_itx` gives a rear panel for the Alicia 1200. Its cut-outs follow an I/O shield that was made for the Alicia and is in use with real boards, but they have not been tried with a board in this case yet. Alicia boards exist with two different joystick connectors, chosen with `alicia_backplane`. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Printing
 
@@ -95,7 +105,7 @@ The floppy mounting holes in the side panel shelf are verified with the printed 
 - `src/render.py` draws the pictures on this page from the model.
 - [src/README.md](src/README.md) explains how to run the scripts, which arguments they take and what each option in `config.txt` does.
 - `out/` holds the exported STEP files, one per part plus the full assembly, and the renders.
-- `rook3k_v0.38.3mf` is the Bambu Studio project for v0.38 with the default configuration, for the Bambu Lab H2D.
+- `rook3k_v0.39.3mf` is the Bambu Studio project for v0.39 with the default configuration, for the Bambu Lab H2D.
 - `logo/` holds the logo as SVG: the mark, a lockup with the name, and a badge version for the 25 mm recess in the front panel. The lettering is Space Grotesk, converted to outlines. `rook3k_social_preview.png` is the 1280 x 640 picture used as the social preview of the repository.
 
 ## Trivia

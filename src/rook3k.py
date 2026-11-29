@@ -28,6 +28,7 @@ CONFIG_DEFAULTS = {
     "alicia_backplane": "standard",
     "alicia_db9_pitch": 15.88,
     "alicia_backplane_cm4_expansion_enable": False,
+    "case_orientation": "tower",
     "rook_height": 227.0,
     "rook_depth": 211.0,
     "rook_width": 125.0,
@@ -66,6 +67,7 @@ CONFIG_DEFAULTS = {
 # allowed values for the keys that take a word
 CONFIG_CHOICES = {
     "mainboard": ("denise_itx", "pc_itx", "alicia_itx"),
+    "case_orientation": ("tower", "desktop"),
     "alicia_backplane": ("standard", "daredevil", "custom"),
     "zorro_slot_1": ("open", "closed", "custom"),
     "zorro_slot_2": ("open", "closed", "custom"),
@@ -130,7 +132,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.38"
+VERSION = "v0.39"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -162,6 +164,10 @@ if POWER == "none":
     print("warning: button_power=none leaves the case without a power button. The DeniseITX needs a pulse on its "
           "power input to turn on", file=sys.stderr)
 BOTTOM = CFG["bottom"]
+# The model is always built as a tower: x to the right, y to the rear, z up, and every name that says left, right, top
+# or bottom means the tower. A desktop case is the same tower laid on its right side. The foot and the air intake then
+# move from the bottom wall to the right wall, which is the wall the mainboard is mounted on.
+DESKTOP = CFG["case_orientation"] == "desktop"
 SSD = CFG["ssd_mount_enable"]
 
 # ---------------------------------------------------------------- parameters
@@ -428,7 +434,11 @@ SIDE_BOSS_X1 = SIDE_CB + UNDER_HEAD                # the boss on the side panel 
 RIB_X0 = SIDE_BOSS_X1 + 0.2
 SIDE_SCREW_Y = [Y_TUBE0 + 5.5, Y_TUBE1 - 5.5]
 SIDE_SCREW_Z = [T + RIB_H / 2, HB - T - RIB_H / 2]
-FOOT_SCREWS = [(10.0, 27.0), (W - 10.0, 27.0), (10.0, D - 34.0), (W - 10.0, D - 34.0)]
+BASE_A = HB if DESKTOP else W      # the wall the foot sits on: its size across the case, from the left or the bottom edge
+# (distance across that wall, y). The front pair sits behind the switches: until v0.38 it was at y 27, where the head of
+# the screw at the right met the switch plate and the lower switch. On the right wall both rows are outside the
+# mainboard, below its lower edge and above its upper edge
+FOOT_SCREWS = [(10.0, 44.0), (BASE_A - 10.0, 44.0), (10.0, D - 34.0), (BASE_A - 10.0, D - 34.0)]
 # separate feet with TPU pads, as an alternative to the grill foot
 PAD_H, PAD_D = CFG["bottom_pad_height"], CFG["bottom_pad_diameter"]
 PAD_REC, PAD_TPU_T, PAD_EXT = 1.5, 2.5, 2.0     # recess for the TPU pad, pad thickness, hole extension below the insert
@@ -740,6 +750,17 @@ def u_bracket():
         y, z = Y_PCB_REAR - vv, BOARD_Z0 + uu
         u = u.union(cyl((W - T - STANDOFF, y, z), (1, 0, 0), INS_BOSS_R, STANDOFF + 0.5))
         u = u.cut(insert_hole((W - T - STANDOFF, y, z), (1, 0, 0), ext=3.0))
+    if DESKTOP:
+        # air intake in the right wall, under the mainboard and between its two rows of standoffs
+        z0 = BOARD_Z0 + min(uu for uu, _ in ITX_HOLES) + INS_BOSS_R + 2.5
+        z1 = BOARD_Z0 + max(uu for uu, _ in ITX_HOLES) - INS_BOSS_R - 2.5
+        y = 39.0
+        while y < Y_TUBE1 - 20:
+            u = u.cut(box(W - T - 1, W + 1, y, y + 4.0, z0, z1))
+            y += 9.0
+        for (z, yy) in (FOOT_SCREWS if BOTTOM != "none" else []):
+            u = u.cut(cyl((W + 1, yy, z), (-1, 0, 0), CLEAR / 2, T + 2))
+        return u
     # air intake in the bottom, above the foot
     y = 30.0
     while y < Y_TUBE1 - 20:
@@ -927,8 +948,13 @@ def zorro_cover(i):
     return c
 
 
+def on_base(s):
+    """The foot and the pads are modelled under the bottom wall. In a desktop case they go on the right wall instead."""
+    return s.rotate((0, 0, 0), (0, 1, 0), -90).translate((W, 0, 0)) if DESKTOP else s
+
+
 def foot():
-    x0, x1, y0, y1 = FOOT_INSET, W - FOOT_INSET, FOOT_INSET, D
+    x0, x1, y0, y1 = FOOT_INSET, BASE_A - FOOT_INSET, FOOT_INSET, D
     rw = 6.0
     fin_t, gap = FOOT_FIN_T, FOOT_FIN_GAP
     f = None
@@ -943,15 +969,16 @@ def foot():
         y = y0 + 1.5 + (y1 - y0 - 4.0 - 3.0) * i / n      # the corner posts are inset in depth as well
         f = f.union(box(x0 + 1.5, x0 + rw, y, y + 4.0, -FOOT_H, 0))
         f = f.union(box(x1 - rw, x1 - 1.5, y, y + 4.0, -FOOT_H, 0))
-    for i in range(1, 3):
-        x = x0 + (x1 - x0 - 4.0) * i / 3
+    nx = max(3, round((x1 - x0) / 38.0))                  # 3 across a tower, more across the right wall
+    for i in range(1, nx):
+        x = x0 + (x1 - x0 - 4.0) * i / nx
         for ya in (y0, y1 - rw):
             f = f.union(box(x, x + 4.0, ya + 1.5 if ya == y0 else ya, ya + rw if ya == y0 else ya + rw - 1.5, -FOOT_H, 0))
     for (x, y) in FOOT_SCREWS:
         hb = max(5.0, INS_D / 2 + INS_WALL)
         f = f.union(box(x - hb, x + hb, y - hb, y + hb, -FOOT_H, 0).intersect(box(x0 + 1.5, x1 - 1.5, y0, y1, -FOOT_H, 0)))
         f = f.cut(insert_hole((x, y, 0.0), (0, 0, -1)))
-    return f
+    return on_base(f)
 
 
 def side_plug(i):
@@ -967,14 +994,14 @@ def foot_pad(i):
     x, y = FOOT_SCREWS[i]
     f = cq.Workplane("XY").circle(PAD_D / 2).extrude(PAD_H).translate((x, y, -PAD_H))
     f = f.cut(insert_hole((x, y, 0.0), (0, 0, -1), ext=PAD_EXT))
-    return f.cut(cyl((x, y, -PAD_H - 1.0), (0, 0, 1), (PAD_D - 4.0) / 2, 1.0 + PAD_REC))
+    return on_base(f.cut(cyl((x, y, -PAD_H - 1.0), (0, 0, 1), (PAD_D - 4.0) / 2, 1.0 + PAD_REC)))
 
 
 def tpu_pad(i):
     """Soft pad for the recess under a foot, printed in TPU. Stands 1 mm proud of the foot."""
     x, y = FOOT_SCREWS[i]
-    return (cq.Workplane("XY").circle((PAD_D - 4.0 - 0.3) / 2).extrude(PAD_TPU_T)
-            .translate((x, y, -PAD_H + PAD_REC - PAD_TPU_T)))
+    return on_base(cq.Workplane("XY").circle((PAD_D - 4.0 - 0.3) / 2).extrude(PAD_TPU_T)
+                   .translate((x, y, -PAD_H + PAD_REC - PAD_TPU_T)))
 
 
 # ---------------------------------------------------------------- reference volumes (not printed)
@@ -1065,6 +1092,15 @@ def ref_ssd():
     return box(T, T + SSD_T, SSD_Y0, SSD_Y1, SSD_Z0, SSD_Z0 + SSD_L)
 
 
+def ref_foot_screws():
+    """The heads of the screws that hold the foot, on the inside of the wall the foot sits on."""
+    if BOTTOM == "none":
+        return []
+    if DESKTOP:
+        return [cyl((W - T, y, z), (-1, 0, 0), HEAD_D / 2, HEAD_H) for (z, y) in FOOT_SCREWS]
+    return [cyl((x, y, T), (0, 0, 1), HEAD_D / 2, HEAD_H) for (x, y) in FOOT_SCREWS]
+
+
 def check_clearances():
     """Test the reference volumes against each other and stop if two of them occupy the same space.
     Parts that sit on the mainboard are not tested against the mainboard or each other."""
@@ -1081,12 +1117,13 @@ def check_clearances():
     if SSD:
         items.append(("the SSD", ref_ssd(), None))
     items += [(f"switch {i + 1} behind the buttons", m, None) for i, m in enumerate(ref_mx())]
+    items += [(f"the head of foot screw {i + 1}", h, "foot") for i, h in enumerate(ref_foot_screws())]
     for a in range(len(items)):
         for b in range(a + 1, len(items)):
             (na, sa, ga), (nb, sb, gb) = items[a], items[b]
             if ga is not None and ga == gb:
                 continue
-            common = sa.val().intersect(sb.val())
+            common = (sa.val() if hasattr(sa, "val") else sa).intersect(sb.val() if hasattr(sb, "val") else sb)
             vol = common.Volume() if common.isValid() else 0.0
             if vol > 1.0:
                 bb = common.BoundingBox()

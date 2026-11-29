@@ -31,6 +31,15 @@ alicia_db9_pitch=15.88
 alicia_backplane_cm4_expansion_enable=false
 
 # --- Case size ---------------------------------------------------------------
+# How the case stands.
+#   tower    Upright, on the foot under the bottom wall.
+#   desktop  The same case laid on its right side, with the mainboard flat at the bottom and the disk slot
+#            lying down. The foot and the air intake move from the bottom wall to the right wall, and the
+#            foot is as large as that wall.
+# Every option and every dimension in this file that says left, right, top, bottom, height or width means
+# the tower. A desktop case is a special mode of the tower: a tower that has fallen over.
+case_orientation=tower
+
 # Outer height (without the foot), depth and width of the case.
 # Minimum sizes apply and depend on the options below. The script stops with an error if a value
 # is too low, and warns if the case exceeds the Bambu Lab H2D single nozzle volume (325 x 320 x 325).
