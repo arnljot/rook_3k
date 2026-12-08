@@ -2,6 +2,18 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.43 - Power at the bottom
+
+- `button_front_order=power_bottom` is now the default: reset above power, with the larger button at the bottom, nearest the corner of the case. `power_top` gives the order the case had until now.
+- The switches do not move, so the U-bracket is unchanged. The front panel and the two buttons change.
+- This commit also carries the files of v0.42. The commit tagged v0.42 only removed the old project file, so the LED change described under v0.42 is first in the repository here.
+
+## v0.42 - One LED window by default
+
+- The two LED keys are now `led_1_enable` and `led_2_enable`. LED 1 is the window nearest the edge of the case, LED 2 the one nearest the disk slot. They were `led_power_enable` and `led_drive_enable`, and a `config.txt` with the old names gets a message with the new one.
+- `led_2_enable` is off by default, since a DeniseITX usually has one LED. Until now both windows were on.
+- The disk slot and the floppy shelf do not move. Only the front panel changes, by the one window.
+
 ## v0.41 - Buttons that do not scrape, and click every time
 
 - In the assembled case the power and reset buttons scraped in their openings. A button is a 19 mm long lever on the switch stem, and it wandered in a plain opening with 0.3 mm of clearance.

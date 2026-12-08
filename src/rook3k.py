@@ -46,9 +46,9 @@ CONFIG_DEFAULTS = {
     "pc_badge_recess_enable": True,
     "button_power": "front",
     "button_reset": "front",
-    "button_front_order": "power_top",
-    "led_power_enable": True,
-    "led_drive_enable": True,
+    "button_front_order": "power_bottom",
+    "led_1_enable": True,
+    "led_2_enable": False,
     "led_window_width": 2.2,
     "led_window_length": 5.4,
     "floppy_legacy_enable": True,
@@ -75,13 +75,17 @@ CONFIG_CHOICES = {
     "zorro_slot_2": ("open", "closed", "custom"),
     "button_power": ("front", "front_wide", "back", "back_wide", "none"),
     "button_reset": ("front", "back", "none"),
-    "button_front_order": ("power_top", "power_bottom"),
+    "button_front_order": ("power_bottom", "power_top"),
     "bottom": ("foot_grill", "foot_pads", "none"),
 }
 
 
 def config_error(msg):
     sys.exit(f"config error: {msg}")
+
+
+# Keys that have changed name, so an old config.txt gets a clear message
+CONFIG_RENAMED = {"led_power_enable": "led_1_enable", "led_drive_enable": "led_2_enable"}
 
 
 def load_config():
@@ -108,6 +112,8 @@ def load_config():
             if "=" not in line:
                 config_error(f"{path} line {no}: expected key=value")
             key, val = (t.strip() for t in line.split("=", 1))
+            if key in CONFIG_RENAMED:
+                config_error(f"{path} line {no}: '{key}' is now called '{CONFIG_RENAMED[key]}'")
             if key not in CONFIG_DEFAULTS:
                 config_error(f"{path} line {no}: unknown key '{key}'")
             if val == "":
@@ -134,7 +140,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.41"
+VERSION = "v0.43"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -261,7 +267,7 @@ elif POWER == "front_wide":
     FRONT_BUTTONS.append(("button_power", BTN_PWR_L + BTN_GAP + BTN_RST_L))
 if RESET == "front":
     FRONT_BUTTONS.append(("button_reset", BTN_RST_L))
-if CFG["button_front_order"] == "power_bottom":
+if CFG["button_front_order"] == "power_bottom":      # the larger button at the bottom, nearest the corner of the case
     FRONT_BUTTONS.reverse()           # the switches stay where they are, so the switch plate is the same either way
 BTN_LENGTHS = [l for _, l in FRONT_BUTTONS]
 if len(FRONT_BUTTONS) == 2:
@@ -719,7 +725,7 @@ def front_panel():
         p = p.cut(box(ex - EJECT_W / 2 - c, ex + EJECT_W / 2 + c + 0.4, -1, T_FRONT + 1, ez - EJECT_L / 2 - c, ez + EJECT_L / 2 + c)
                   .edges("|Y").fillet(EJECT_R + c))
     # LED windows at the top of the groove
-    for z, on in zip(Z_LEDS, (CFG["led_power_enable"], CFG["led_drive_enable"])):
+    for z, on in zip(Z_LEDS, (CFG["led_1_enable"], CFG["led_2_enable"])):      # LED 1 nearest the edge, LED 2 nearest the slot
         if on:
             p = p.cut(box(XC - LED_W / 2, XC + LED_W / 2, -1, T_FRONT + 1, z - LED_L / 2, z + LED_L / 2))
     # pocket with the power and reset buttons standing on end

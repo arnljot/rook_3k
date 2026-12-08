@@ -104,15 +104,17 @@ pc_badge_recess_enable=true
 button_power=front
 button_reset=front
 
-# Which of the two front buttons sits at the top of the pocket. Only matters with both buttons in the front.
+# Which of the two front buttons sits at the bottom of the pocket. Only matters with both buttons in the front.
 # The switches do not move, so the U-bracket is the same either way.
+#   power_bottom  Reset above power. The larger button is at the bottom, nearest the corner of the case.
 #   power_top     Power above reset.
-#   power_bottom  Reset above power.
-button_front_order=power_top
+button_front_order=power_bottom
 
-# The two LED windows, power at the top and drive below it. The defaults fit 2 x 5 mm rectangular LEDs.
-led_power_enable=true
-led_drive_enable=true
+# The two LED windows in the groove above the disk slot. LED 1 is the one nearest the edge of the case, LED 2
+# the one nearest the disk slot. A DeniseITX usually has one LED, so LED 2 is off by default. The disk slot
+# stays where it is either way. The defaults fit 2 x 5 mm rectangular LEDs.
+led_1_enable=true
+led_2_enable=false
 led_window_width=2.2
 led_window_length=5.4
 
