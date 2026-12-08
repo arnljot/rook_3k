@@ -2,6 +2,16 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.41 - Buttons that do not scrape, and click every time
+
+- In the assembled case the power and reset buttons scraped in their openings. A button is a 19 mm long lever on the switch stem, and it wandered in a plain opening with 0.3 mm of clearance.
+- Each opening in the front now has guide ribs along the travel, two on each long side and one on each short side, with 0.15 mm of clearance to the button. Between the ribs the clearance is 0.4 mm.
+- The buttons are printed lying on their side, so no surface has layer lines across the travel. The foot is flush with the button on that side, and the face has a 0.5 mm chamfer. They need support under the boss with the cross socket.
+- There is 0.6 mm between the foot of the button and the back of the front at rest. Before, the foot could stop the button just short of the top, and a switch with a click bar, a TTC Brother V2, then clicked on the first press only. The boss round the cross socket is 5.5 mm, down from 5.8.
+- New plate `button_test` in the Bambu Studio project, and `button_test_front.step` and `button_test_holder.step`: a small front and a small switch holder, cut from the model, that push together like the front and the U-bracket.
+- Tried in print with that test piece: the scraping is all but gone, and the switch clicks on every press. The front panel itself has not been printed with the ribs.
+- The front panel and the two buttons change. The U-bracket, the rear panel, the side panel, the foot and the eject button are the same as in v0.40.
+
 ## v0.40 - Flex ATX power supply
 
 - New key `psu`: `pico`, `flexatx_top` or `flexatx_bottom`. `pico` is the default and gives the case as before.

@@ -134,7 +134,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.40"
+VERSION = "v0.41"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -235,7 +235,15 @@ BADGE_X, BADGE_Z = 6.5, 6.5     # from the side (or from the button pocket) and 
 BTN_LOW = True                  # button pocket at the bottom, lower edge in line with the badge recess
 BTN_XC = 7.5        # button centre from the side. The MX switch then sits about 3.6 mm further in than the button
 BTN_OUT = 3.5       # the button protrudes this far in front of the panel at rest
-BTN_CLEAR = 0.3
+BTN_CLEAR = 0.4     # between the button and the wall of its opening
+# The button is a long lever on the switch stem and wandered in a plain opening with 0.3 of clearance, scraping on the
+# wall. Rounded ribs along the travel now guide it, two on each long side and one on each short side.
+BTN_GUIDE_CLEAR = 0.15     # between the button and the guide ribs
+BTN_GUIDE_R = 0.6
+BTN_FOOT_GAP = 0.6         # between the foot of the button and the back of the front at rest. The switch then sets the
+                           # rest position, and its stem always returns all the way: a click bar only resets at the very top
+BTN_BOSS_R = 2.75          # boss round the cross socket, the 5.5 mm of a keycap post, which also fits stems with walls
+BTN_FACE_CH = 0.5          # chamfer round the face of the button, which is printed face down: takes the elephant foot
 # MX switches behind the buttons, common MX footprint. Plate cut-out and fit verified in a test print of the U-bracket
 MX_BODY = 15.6      # housing, square
 MX_CUT = 14.0       # cut-out in the switch plate
@@ -597,16 +605,35 @@ def button_layout():
 def button(i):
     # button with a foot and a boss for the MX stem. Printed with the front face down.
     (x0, x1, z0, z1) = button_layout()[1][i]
-    b = box(x0, x1, -BTN_OUT, T_FRONT, z0, z1)
+    b = box(x0, x1, -BTN_OUT, T_FRONT + FOOT_T, z0, z1).faces("<Y").chamfer(BTN_FACE_CH)
     lz0 = 1.3 if i == 1 else 0.8
     lz1 = 0.8 if i == 1 else 1.3
     fx0 = min(x0 - 1.3, MX_X - 4.0)
-    b = b.union(box(fx0, min(x1 + 1.3, W - T - 0.4), T_FRONT, T_FRONT + FOOT_T, z0 - lz0, z1 + lz1))
-    b = b.union(cyl((MX_X, T_FRONT + FOOT_T, MX_Z[i]), (0, 1, 0), 2.9, BOSS_L))
+    # the foot is flush with the side of the button nearest the wall, so the button can be printed lying on that side
+    b = b.union(box(fx0, x1, T_FRONT + BTN_FOOT_GAP, T_FRONT + FOOT_T, z0 - lz0, z1 + lz1))
+    b = b.union(cyl((MX_X, T_FRONT + FOOT_T, MX_Z[i]), (0, 1, 0), BTN_BOSS_R, BOSS_L))
     ye = Y_MX_TOP
     for (dx, dz) in ((2.1, 0.7), (0.7, 2.1)):
         b = b.cut(box(MX_X - dx, MX_X + dx, ye - MX_STEM - 0.1, ye + 1, MX_Z[i] - dz, MX_Z[i] + dz))
     return b
+
+
+def button_test_parts():
+    """A small piece of the front with the button pocket, and a small piece of the U-bracket with the switch plate, for
+    trying the buttons without printing the case. The two push together the way the front goes on the U-bracket."""
+    xa, zb, ye = RIB_FRONT_BOTTOM_X1, max(MX_Z) + MX_BODY / 2 + 6.5, Y_MX_END + 3.0    # just clear of the front rib
+    g, w, hc = 0.15, 2.0, 6.0          # clearance, wall and height of the collar that takes the holder
+    (px0, px1, pz0, pz1), _ = button_layout()
+    front = front_panel().intersect(box(xa, W + 1, -10, T_FRONT, -1, zb))
+    # a margin all round, as thick as the front so it prints flat, with the pocket carried through it
+    m = g + w
+    front = front.union(box(xa - m, W + m, 0, T_FRONT, -m, zb + m).cut(box(xa, W, -1, T_FRONT + 1, 0, zb)))
+    front = front.cut(box(W - 0.01, W + m + 1, -1, BTN_POCKET_D, pz0, pz1))
+    collar = box(xa - m, W + m, T_FRONT, T_FRONT + hc, -m, zb + m).cut(box(xa - g, W + g, T_FRONT - 1, T_FRONT + hc + 1, -g, zb + g))
+    front = front.union(collar)
+    holder = u_bracket().intersect(box(xa, W + 1, T_FRONT, ye, -1, zb))
+    holder = holder.union(box(xa, W, T_FRONT, ye, zb - 2.5, zb))
+    return front, holder
 
 
 def button_eject(slot=EJECT_SLOT, marks=0):
@@ -702,6 +729,15 @@ def front_panel():
     for (x0, x1, z0, z1) in holes:
         c = BTN_CLEAR
         p = p.cut(box(x0 - c, x1 + c, -1, T_FRONT + 1, z0 - c, z1 + c))
+        # guide ribs along the travel, from the floor of the pocket to the back of the panel
+        off = c - BTN_GUIDE_CLEAR - BTN_GUIDE_R          # rib axis, measured from the wall into the opening
+        ya, yb = BTN_POCKET_D + 0.4, T_FRONT
+        zs = (z0 + (z1 - z0) * 0.25, z0 + (z1 - z0) * 0.75)
+        ribs = [((x0 - c + off, ya, z), "x") for z in zs] + [((x1 + c - off, ya, z), "x") for z in zs]
+        ribs += [(((x0 + x1) / 2, ya, z0 - c + off), "z"), (((x0 + x1) / 2, ya, z1 + c - off), "z")]
+        keep = box(x0 - c - 0.05, x1 + c + 0.05, ya, yb, z0 - c - 0.05, z1 + c + 0.05)
+        for pos, _ in ribs:
+            p = p.union(cq.Workplane("XY").add(cyl(pos, (0, 1, 0), BTN_GUIDE_R, yb - ya)).intersect(keep))
     # decorative groove in the middle of the left chamfer, 0.5 deep perpendicular to the face
     dy = DECO_D * math.hypot(REC, CHAMFER_W) / CHAMFER_W
     gx = LEFT_M + CHAMFER_W / 2 - DECO_W / 2
@@ -1246,6 +1282,10 @@ if __name__ == "__main__":
         tb = floppy_test_gauge()
         cq.exporters.export(tb, os.path.join(out, "floppy_test_gauge.step"))
         cq.exporters.export(eject_test_buttons(), os.path.join(out, "eject_test_buttons.step"))
+    if len(FRONT_BUTTONS) == 2:
+        tf, th = button_test_parts()
+        cq.exporters.export(tf, os.path.join(out, "button_test_front.step"))
+        cq.exporters.export(th, os.path.join(out, "button_test_holder.step"))
     if CFG["back_port_vga_enable"]:
         cq.exporters.export(vga_test_gauge(), os.path.join(out, "vga_test_gauge.step"))
     print("ok", out)

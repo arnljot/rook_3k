@@ -8,7 +8,7 @@ pip install cadquery numpy
 
 ## rook3k.py
 
-The parametric model. Running it writes one STEP file per part, the test gauge for the floppy mounting holes, and the full assembly with reference volumes for the mainboard, floppy drive, PicoPSU and Zorro cards.
+The parametric model. Running it writes one STEP file per part, the test gauge for the floppy mounting holes, a small test front and switch holder for the buttons, and the full assembly with reference volumes for the mainboard, floppy drive, PicoPSU and Zorro cards.
 
 ```bash
 python src/rook3k.py [output_dir]

@@ -37,7 +37,7 @@ RX_F = np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], float)    # upside down
 
 # How each kind of part lies on the plate, and the order of the plates
 ORIENT = {"front_panel": RX_M, "u_bracket": RY_P, "side_panel_left": RY_M, "rear_panel": RX_M, "foot": I3,
-          "button_power": RX_P, "button_reset": RX_P, "button_eject": I3, "zorro_cover": RX_M, "foot_pad": RX_F, "tpu_pad": I3, "side_plug": RY_M}
+          "button_power": RY_P, "button_reset": RY_P, "button_eject": I3, "zorro_cover": RX_M, "foot_pad": RX_F, "tpu_pad": I3, "side_plug": RY_M}
 if d.DESKTOP:      # the foot and the pads sit on the right wall of a desktop case: turn them back before laying them down
     for _k in ("foot", "foot_pad", "tpu_pad"):
         ORIENT[_k] = ORIENT[_k] @ RY_P
@@ -52,6 +52,11 @@ for _name, (_fn, _col) in d.PARTS.items():
     _plates.setdefault(PLATE_OF.get(_base, _base), []).append((_name, _fn(), ORIENT[_base]))
 # (plate name, [(part name, shape, rotation), ...])
 PLATES = [(k if len(_plates[k]) == 1 or k == "buttons" else f"{k} x{len(_plates[k])}", _plates[k]) for k in ORDER if k in _plates]
+if len(d.FRONT_BUTTONS) == 2:
+    # A small front and a small switch holder, with the two buttons, for trying switches and buttons without the case
+    _tf, _th = d.button_test_parts()
+    PLATES.append(("button_test", [("button_test_front", _tf, RX_M), ("button_test_holder", _th, RY_P)]
+                   + [(n, d.button(i), RY_P) for i, (n, _) in enumerate(d.FRONT_BUTTONS)]))
 if d.FLOPPY:
     PLATES.append(("floppy_test_gauge", [("floppy_test_gauge", d.floppy_test_gauge(), I3)]))
     PLATES.append(("eject_test_buttons", [(f"eject_test_{s:g}", d.button_eject(s, k + 1), I3)
@@ -83,8 +88,10 @@ for pi, (pname, parts) in enumerate(PLATES):
     cx, cy = col * STRIDE_X + BED_X / 2, -row * STRIDE_Y + BED_Y / 2
     inst = []
     n = len(parts)
+    meshes = [mesh(shape, R, name) for (name, shape, R) in parts]
+    sizes = [(v.min(0), v.max(0), v.max(0)[1] - v.min(0)[1]) for v, _ in meshes]
     for k, (name, shape, R) in enumerate(parts):
-        v, t = mesh(shape, R, name)
+        v, t = meshes[k]
         mn, mx = v.min(0), v.max(0)
         v = v - [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2]]      # centred in XY, standing on Z = 0
         mid, wid = oid + 1, oid + 2
@@ -93,7 +100,7 @@ for pi, (pname, parts) in enumerate(PLATES):
         tx = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in t)
         objs.append(f'<object id="{mid}" type="model"><mesh><vertices>{vx}</vertices><triangles>{tx}</triangles></mesh></object>')
         objs.append(f'<object id="{wid}" type="model"><components><component objectid="{mid}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></components></object>')
-        oy = (k - (n - 1) / 2) * ((mx[1] - mn[1]) + 15.0)
+        oy = (k - (n - 1) / 2) * (max(q[2] for q in sizes) + 15.0)        # side by side along Y, at the pitch of the largest
         items.append(f'<item objectid="{wid}" transform="1 0 0 0 1 0 0 0 1 {cx:.4f} {cy + oy:.4f} 0" printable="1"/>')
         cfg_obj.append(f'''  <object id="{wid}">
     <metadata key="name" value="{name}"/>
