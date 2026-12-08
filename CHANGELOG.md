@@ -2,6 +2,13 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.44 - A groove in the right chamfer
+
+- New key `deco_groove_right_enable`, off by default: a decorative groove in the right chamfer, like the one in the left. `images/rook3k_deco_groove_right.png` shows the front with and without it.
+- Both grooves can be moved. `deco_groove_left_offset` and `deco_groove_right_offset` give the place in mm from the centre of the flat groove with the disk slot. The default for both is 17.15, the middle of the chamfer, which at the right is 4 mm to the right of the eject button.
+- `deco_groove_enable` is now `deco_groove_left_enable`. A `config.txt` with the old name gets a message with the new one.
+- The default case is unchanged. No printed part changes.
+
 ## v0.43 - Power at the bottom
 
 - `button_front_order=power_bottom` is now the default: reset above power, with the larger button at the bottom, nearest the corner of the case. `power_top` gives the order the case had until now.

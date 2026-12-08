@@ -82,8 +82,13 @@ bottom_pad_diameter=18
 # The recessed chamfer field with the flat groove. false gives a flat front.
 chamfer_recess_enable=true
 
-# The thin decorative groove on the left chamfer. Needs the chamfer recess.
-deco_groove_enable=true
+# The thin decorative grooves in the chamfers. They need the chamfer recess. Each has a place, in mm from the
+# centre of the flat groove with the disk slot. 17.15 is the middle of a chamfer. At the right that is 4 mm to
+# the right of the eject button.
+deco_groove_left_enable=true
+deco_groove_left_offset=17.15
+deco_groove_right_enable=false
+deco_groove_right_offset=17.15
 
 # Recess for a 25 x 25 mm case badge.
 pc_badge_recess_enable=true

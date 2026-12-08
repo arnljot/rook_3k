@@ -43,7 +43,8 @@ Both scripts read `config.txt` in the repository root. To use another file, add 
 | `rook_foot_grill_gap` | 2.5 | Gap between the grills. |
 | `rook_foot_grills` | 3 | Number of grills. The foot height follows from these three. |
 | `chamfer_recess_enable` | true | The recessed chamfer field in the front. `false` gives a flat front. |
-| `deco_groove_enable` | true | The thin decorative groove on the left chamfer. |
+| `deco_groove_left_enable`, `deco_groove_right_enable` | true, false | The thin decorative grooves in the left and the right chamfer. They need the chamfer recess. The groove at the left is the look the case has had from the start. With both, the front is closer to the Amiga 3000. Until v0.43 the key was `deco_groove_enable`. |
+| `deco_groove_left_offset`, `deco_groove_right_offset` | 17.15, 17.15 | Where each groove lies, in mm from the centre of the flat groove with the disk slot. 17.15 is the middle of a chamfer, and at the right that is 4 mm to the right of the eject button. 9.9 to 25.4, and at the right from 16.2 when there is a floppy drive, to clear the eject button. |
 | `pc_badge_recess_enable` | true | Recess for a 25 x 25 mm case badge. |
 | `button_power` | front | `front`, `front_wide`, `back`, `back_wide` or `none`. A wide button fills the pocket and needs the reset button on the other side or absent. The `back` values are planned and not available yet. `none` gives a warning, since the DeniseITX needs a pulse on its power input to turn on. |
 | `button_reset` | front | `front`, `back` or `none`. `back` is planned. With no button in the front, the pocket and the switch plate are left out. |

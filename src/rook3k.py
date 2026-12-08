@@ -42,7 +42,10 @@ CONFIG_DEFAULTS = {
     "bottom_pad_diameter": 18.0,
     "ssd_mount_enable": False,
     "chamfer_recess_enable": True,
-    "deco_groove_enable": True,
+    "deco_groove_left_enable": True,
+    "deco_groove_left_offset": 17.15,
+    "deco_groove_right_enable": False,
+    "deco_groove_right_offset": 17.15,
     "pc_badge_recess_enable": True,
     "button_power": "front",
     "button_reset": "front",
@@ -85,7 +88,8 @@ def config_error(msg):
 
 
 # Keys that have changed name, so an old config.txt gets a clear message
-CONFIG_RENAMED = {"led_power_enable": "led_1_enable", "led_drive_enable": "led_2_enable"}
+CONFIG_RENAMED = {"led_power_enable": "led_1_enable", "led_drive_enable": "led_2_enable",
+                  "deco_groove_enable": "deco_groove_left_enable"}
 
 
 def load_config():
@@ -140,7 +144,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.43"
+VERSION = "v0.44"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -435,6 +439,13 @@ RIGHT_M = W - LEFT_M - 2 * CHAMFER_W - 14.0
 XC = LEFT_M + CHAMFER_W + 7.0      # centre of the groove and the disk slot
 Z_REC0, Z_REC1 = BOT_M, HB - TOP_M
 Z_GROOVE1 = Z_REC1 - STEEP
+# Centres of the decorative grooves, across the front
+DECO_GROOVES = []
+if CFG["chamfer_recess_enable"]:
+    if CFG["deco_groove_left_enable"]:
+        DECO_GROOVES.append(XC - CFG["deco_groove_left_offset"])
+    if CFG["deco_groove_right_enable"]:
+        DECO_GROOVES.append(XC + CFG["deco_groove_right_offset"])
 # The LED centres and the disk slot are placed for a 5.0 long window and do not move with led_window_length, so the
 # floppy shelf in the side panel stays where it is.
 Z_LEDS = [Z_GROOVE1 - LED_TOP_GAP - 2.5 - i * LED_PITCH for i in range(2)]
@@ -544,6 +555,13 @@ def validate_config():
         print(f"warning: the Zorro lips are too narrow for heatinsert_wall_thickness={INS_WALL:g}", file=sys.stderr)
     if not (0.5 <= LED_W <= GROOVE - 2.0 and 0.5 <= LED_L <= LED_PITCH - 1.0):
         config_error(f"led_window_width must be 0.5 to {GROOVE - 2.0:g} and led_window_length 0.5 to {LED_PITCH - 1.0:g}")
+    # a decorative groove lies in its chamfer, and the one at the right clears the eject button
+    lo, hi = GROOVE / 2 + DECO_W / 2 + 1.0, GROOVE / 2 + CHAMFER_W - DECO_W / 2 - 1.0
+    lo_r = max(lo, EJECT_DX + EJECT_W / 2 + 0.8 + DECO_W / 2 + 1.5) if FLOPPY else lo
+    for side, low in (("left", lo), ("right", lo_r)):
+        off = CFG[f"deco_groove_{side}_offset"]
+        if CFG["chamfer_recess_enable"] and CFG[f"deco_groove_{side}_enable"] and not low <= off <= hi:
+            config_error(f"deco_groove_{side}_offset={off:g} must be between {low:g} and {hi:g}")
     if not COMP_H <= MB_CLEAR <= 90.0:
         config_error(f"mainboard_clearance={MB_CLEAR:g} must be between {COMP_H:g} and 90")
     if FLOPPY and not 2.5 <= FD_HOLE_UP <= 12.0:
@@ -744,17 +762,18 @@ def front_panel():
         keep = box(x0 - c - 0.05, x1 + c + 0.05, ya, yb, z0 - c - 0.05, z1 + c + 0.05)
         for pos, _ in ribs:
             p = p.union(cq.Workplane("XY").add(cyl(pos, (0, 1, 0), BTN_GUIDE_R, yb - ya)).intersect(keep))
-    # decorative groove in the middle of the left chamfer, 0.5 deep perpendicular to the face
+    # decorative grooves in the chamfers, 0.5 deep perpendicular to the face. Their place is given from the centre of
+    # the flat groove, and 17.15 is the middle of a chamfer
     dy = DECO_D * math.hypot(REC, CHAMFER_W) / CHAMFER_W
-    gx = LEFT_M + CHAMFER_W / 2 - DECO_W / 2
     shifted = cq.Solid.makeLoft([rect_wire(-1.0), rect_wire(REC)], True).translate(V(0, dy, 0))
-    def zlim(x):
-        t = (x - LEFT_M) / CHAMFER_W
+    def zlim(x):         # the groove follows the steep chamfers at the top and the bottom
+        t = min(x - LEFT_M, LEFT_M + 2 * CHAMFER_W + GROOVE - x) / CHAMFER_W
         return Z_REC0 + STEEP * t + DECO_END, Z_REC1 - STEEP * t - DECO_END
-    (a0, a1), (b0, b1) = zlim(gx), zlim(gx + DECO_W)
-    strip = (cq.Workplane("XZ").polyline([(gx, a0), (gx + DECO_W, b0), (gx + DECO_W, b1), (gx, a1)]).close()
-             .extrude(-T_FRONT).translate((0, -1, 0)))
-    if CFG["chamfer_recess_enable"] and CFG["deco_groove_enable"]:
+    for gc in DECO_GROOVES:
+        gx = gc - DECO_W / 2
+        (a0, a1), (b0, b1) = zlim(gx), zlim(gx + DECO_W)
+        strip = (cq.Workplane("XZ").polyline([(gx, a0), (gx + DECO_W, b0), (gx + DECO_W, b1), (gx, a1)]).close()
+                 .extrude(-T_FRONT).translate((0, -1, 0)))
         p = p.cut(cq.Workplane("XY").add(shifted).intersect(strip))
     # recess for the case badge
     bs = BADGE + 2 * BADGE_MARGIN
