@@ -91,26 +91,11 @@ def worker(config_dir):
         cq.exporters.export(cut, os.path.join(config_dir, "custom2.step"))
     import rook3k as m
     m.check_clearances()
-    shapes = {name: fn() for name, (fn, _) in m.PARTS.items()}
+    shapes = {name: part.build() for name, part in m.PARTS.items()}
     shapes["zorro_slot_template"] = m.zorro_slot_template()
-    pcb, comp = m.ref_board()
-    shapes.update({"REF_mainboard": pcb, "REF_component_zone": comp, "REF_sd_zone": m.ref_sd_zone(),
-                   "REF_psu": m.ref_flexatx() if m.FLEX else m.ref_picopsu()})
-    for prefix, group in (("REF_mx", m.ref_mx()), ("REF_zorro", m.ref_zorro()), ("REF_foot_screw", m.ref_foot_screws())):
-        shapes.update({f"{prefix}{i + 1}": s for i, s in enumerate(group)})
-    if m.FLOPPY:
-        shapes.update({"REF_floppy": m.ref_floppy(), "floppy_test_gauge": m.floppy_test_gauge(),
-                       "eject_test_buttons": m.eject_test_buttons()})
-    if m.SSD:
-        shapes["REF_ssd"] = m.ref_ssd()
-    if m.CM4:
-        shapes["REF_cm4_expansion"] = m.ref_cm4()
-    if m.MAINBOARD == "denise_itx":
-        shapes["REF_ram_module"] = m.ref_ram()
-    if len(m.FRONT_BUTTONS) == 2:
-        shapes["button_test_front"], shapes["button_test_holder"] = m.button_test_parts()
-    if m.CFG["back_port_vga_enable"]:
-        shapes["vga_test_gauge"] = m.vga_test_gauge()
+    shapes.update({ref.name: ref.shape for ref in m.reference_volumes()})
+    shapes.update({f"REF_foot_screw{i + 1}": head for i, head in enumerate(m.ref_foot_screws())})
+    shapes.update(m.test_parts())
     constants = {k: plain(v) for k, v in vars(m).items() if k.isupper() and not k.startswith("_")}
     constants = {k: v for k, v in constants.items() if v is not None and k not in ("ROOT", "CFG_DIR")}
     print("RESULT " + json.dumps({"shapes": {k: fingerprint(s) for k, s in shapes.items()}, "constants": constants}))
