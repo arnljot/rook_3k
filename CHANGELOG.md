@@ -2,6 +2,17 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.45 - A finger slot
+
+- In the assembled case a disk was hard to push all the way in: the slot in the front is 8 mm wide, and a finger does not follow the disk into it.
+- New key `floppy_finger_slot`, at the middle of the disk slot. `pocket`, the default, is a recess on each side of the slot that follows the surface 1.5 mm down and reaches 10 mm out, with a ramp down to the edge of the slot, as on an Amiga 3000. `ramp` is the ramp alone, across the 3 mm of flat groove on each side, as on a Checkmate A1500 Plus. `notch` widens the slot to the 14 mm of the groove, right through the front. `none` gives the plain slot the case had until now.
+- With `pocket` and `ramp` the slot keeps its width all the way, and 0.2 mm is left at its edge. The corners have a 1 mm radius.
+- New key `floppy_finger_slot_length`, 30 by default, 15 to 44.
+- A decorative groove must clear the pocket, so with `pocket` its offset starts at 15.9. The default of 17.15 is unchanged.
+- A flat front, `chamfer_recess_enable=false`, has no finger slot, and a `config.txt` that asks for one gets a message.
+- Moving the drive towards the front was tried first, with a side panel 1.4 mm forward, and dropped: the hook of the drive then stood in front of the case with a disk in, and the eject button was squeezed. The drive sits about 2 mm behind the front panel in the assembled case, not the 2.6 mm of the model.
+- Only the front panel changes. The pictures in `images/` and `out/` are redrawn, except `images/rook3k_deco_groove_right.png`, which shows the front of v0.44.
+
 ## v0.44 - A groove in the right chamfer
 
 - New key `deco_groove_right_enable`, off by default: a decorative groove in the right chamfer, like the one in the left. `images/rook3k_deco_groove_right.png` shows the front with and without it.

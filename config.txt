@@ -132,6 +132,18 @@ floppy_legacy_enable=true
 # 5.0 is verified for a Chinon FZ-354 without face plate. Print the test gauge to check other drives.
 floppy_mount_hole_height=5
 
+# Finger slot: room for a finger at the middle of the disk slot, so a disk can be pushed all the way in.
+#   pocket  A recess on each side of the slot with a ramp down to the edge of the slot, as on an Amiga 3000.
+#   ramp    The ramp alone, across the flat bottom of the groove, as on a Checkmate A1500 Plus.
+#   notch   The slot widened to the width of the groove, right through the front.
+#   none    A plain slot.
+# With pocket and ramp the slot keeps its width all the way. Needs chamfer_recess_enable=true.
+floppy_finger_slot=pocket
+
+# Length of the finger slot along the disk slot, in mm, between 15 and 44. 30 suits the pocket. The ramp looks
+# better a little shorter, at about 28.
+floppy_finger_slot_length=30
+
 # --- Rear panel -----------------------------------------------------------------
 # The two Zorro slots, slot 1 at the bottom. Only for mainboard=denise_itx.
 # open    Opening with a lip and a blanking cover, for any Zorro card.

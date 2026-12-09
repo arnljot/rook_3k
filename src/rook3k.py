@@ -56,6 +56,8 @@ CONFIG_DEFAULTS = {
     "led_window_length": 5.4,
     "floppy_legacy_enable": True,
     "floppy_mount_hole_height": 5.0,
+    "floppy_finger_slot": "pocket",
+    "floppy_finger_slot_length": 30.0,
     "zorro_slot_1": "open",
     "zorro_slot_2": "open",
     "back_port_vga_enable": False,
@@ -79,6 +81,7 @@ CONFIG_CHOICES = {
     "button_power": ("front", "front_wide", "back", "back_wide", "none"),
     "button_reset": ("front", "back", "none"),
     "button_front_order": ("power_bottom", "power_top"),
+    "floppy_finger_slot": ("pocket", "ramp", "notch", "none"),
     "bottom": ("foot_grill", "foot_pads", "none"),
 }
 
@@ -144,7 +147,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.44"
+VERSION = "v0.45"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -423,6 +426,23 @@ FD_HOLES_Y = [21.0, 81.0, 111.0]
 FD_HOLE_UP = CFG["floppy_mount_hole_height"]   # hole centre above the bottom plate of the drive. 5.0 for a Chinon FZ-354
 FD_GAP = EJECT_HOOK_OUT + EJECT_PLATE_T + 0.4   # front of the drive to the back of the front panel: hook, button and air
 FD_REAR_HOLE = FD_HOLES_Y[-1]
+# Finger slot: room for a finger at the middle of the disk slot, so a disk can be pushed all the way in.
+# pocket  a recess on each side of the slot that follows the surface, with a ramp down to the edge of the slot, as on
+#         an Amiga 3000
+# ramp    the ramp alone, across the flat bottom of the groove, as on a Checkmate A1500 Plus
+# notch   the slot widened to the width of the groove, right through the front
+# A flat front without the chamfer has no finger slot.
+FINGER = CFG["floppy_finger_slot"] if FLOPPY else "none"
+if not CFG["chamfer_recess_enable"]:
+    if FLOPPY and "floppy_finger_slot" in CFG_GIVEN and FINGER != "none":
+        config_error(f"floppy_finger_slot={FINGER} is not possible with chamfer_recess_enable=false, set it to none")
+    FINGER = "none"
+FINGER_L = CFG["floppy_finger_slot_length"]     # along the disk slot
+FINGER_POCKET_W = 10.0     # the pocket reaches this far out from the edge of the slot
+FINGER_POCKET_D = 1.5      # depth of the pocket below the surface
+FINGER_EDGE = 0.2          # thickness left at the edge of the slot, one layer
+FINGER_R = 1.0             # radius of the corners, as seen from the front
+FINGER_OUT = {"pocket": 4.0 + FINGER_POCKET_W, "ramp": 7.0, "notch": 7.0, "none": 0.0}[FINGER]   # reach from the centre of the slot
 SHELF_T = 4.0
 SHELF_Y0, SHELF_Y1 = 1.5, FD_REAR_HOLE + 10.0   # extent of the shelf behind the front panel
 GUSSET = 15.0                     # small gussets under the shelf
@@ -558,12 +578,16 @@ def validate_config():
     # a decorative groove lies in its chamfer, and the one at the right clears the eject button
     lo, hi = GROOVE / 2 + DECO_W / 2 + 1.0, GROOVE / 2 + CHAMFER_W - DECO_W / 2 - 1.0
     lo_r = max(lo, EJECT_DX + EJECT_W / 2 + 0.8 + DECO_W / 2 + 1.5) if FLOPPY else lo
+    if FINGER == "pocket":        # the grooves clear the pocket of the finger slot
+        lo, lo_r = max(lo, FINGER_OUT + DECO_W / 2 + 1.0), max(lo_r, FINGER_OUT + DECO_W / 2 + 1.0)
     for side, low in (("left", lo), ("right", lo_r)):
         off = CFG[f"deco_groove_{side}_offset"]
         if CFG["chamfer_recess_enable"] and CFG[f"deco_groove_{side}_enable"] and not low <= off <= hi:
             config_error(f"deco_groove_{side}_offset={off:g} must be between {low:g} and {hi:g}")
     if not COMP_H <= MB_CLEAR <= 90.0:
         config_error(f"mainboard_clearance={MB_CLEAR:g} must be between {COMP_H:g} and 90")
+    if FINGER != "none" and not 15.0 - eps <= FINGER_L <= 44.0 + eps:
+        config_error(f"floppy_finger_slot_length={FINGER_L:g} must be between 15 and 44")
     if FLOPPY and not 2.5 <= FD_HOLE_UP <= 12.0:
         config_error(f"floppy_mount_hole_height={FD_HOLE_UP:g} must be between 2.5 and 12.0")
     if not 0.8 - eps <= VGA_REC_LEFT <= 1.2 + eps:
@@ -735,6 +759,21 @@ def front_panel():
     if FLOPPY:
         # disk slot in the groove
         p = p.cut(box(XC - SLOT_W / 2, XC + SLOT_W / 2, -1, T_FRONT + 1, ZC_SLOT - SLOT_L / 2, ZC_SLOT + SLOT_L / 2))
+        if FINGER != "none":
+            x0 = SLOT_W / 2
+            if FINGER == "notch":
+                pts = [(x0 - 1, T_FRONT + 1), (GROOVE / 2, T_FRONT + 1), (GROOVE / 2, -1), (x0 - 1, -1)]
+            elif FINGER == "ramp":
+                pts = [(x0 - 1, T_FRONT - FINGER_EDGE), (x0, T_FRONT - FINGER_EDGE), (GROOVE / 2, REC), (GROOVE / 2, -1), (x0 - 1, -1)]
+            else:
+                x1 = FINGER_OUT
+                yc = REC - REC * (x1 - GROOVE / 2) / CHAMFER_W          # the surface of the chamfer at the outer edge
+                pts = [(x0 - 1, T_FRONT - FINGER_EDGE), (x0, T_FRONT - FINGER_EDGE), (x0 + 0.8, REC + FINGER_POCKET_D),
+                       (GROOVE / 2, REC + FINGER_POCKET_D), (x1, yc + FINGER_POCKET_D), (x1, -1), (x0 - 1, -1)]
+            c = (cq.Workplane("XY").polyline(pts).close().extrude(FINGER_L).translate((0, 0, -FINGER_L / 2))
+                 .edges("|Y").fillet(FINGER_R))
+            for side in (c, c.mirror("YZ")):
+                p = p.cut(side.translate((XC, 0, ZC_SLOT)))
         # eject on the right chamfer, the drive has its lid towards the left
         ez = Z_SLOT1 - EJECT_FROM_TOP
         ex = XC + EJECT_DX
