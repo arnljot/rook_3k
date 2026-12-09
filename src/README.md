@@ -108,3 +108,17 @@ python src/render.py [output_dir]
 | `output_dir` | `out/` in the repository root | Where `rook3k_overview.png`, `rook3k_rear_panel.png` and `rook3k_shaded.png` are written. |
 
 `--config <file>` works here as well. The shaded picture is drawn with VTK, which is installed together with CadQuery. It needs a graphics driver that can render without a window, which an ordinary desktop has. The colours and the two camera angles are set near the top of the shaded part of the script.
+
+## geometry_check.py
+
+A safety net for tidying up `rook3k.py`. It tells whether a change to the script changed the model, which it should not when the change is only about how the script reads.
+
+```bash
+python src/geometry_check.py save       # before the change
+python src/geometry_check.py compare    # after the change
+```
+
+It builds the model for seven configurations that between them use most of the options, and records the volume, bounding box, centre of mass and number of faces, edges and vertices of every part, reference volume and test gauge. It also records the constants of the model, and the message for each of some twenty configurations that must be refused. `compare` lists what differs and ends with `the model is unchanged` when nothing does. A constant that has been added or removed is listed as a note.
+
+The record is kept in the temporary folder of the system. Give a file name after `save` and `compare` to keep it somewhere else. Both take about a minute.
+
