@@ -2,6 +2,16 @@
 
 All notable changes to Rook 3K, a case for the DeniseITX mainboard. Versions are tagged `vX.Y` in git.
 
+## v0.46 - A finger slot in the flat front
+
+- A flat front, `chamfer_recess_enable=false`, is 12.5 mm of solid plastic round the disk slot, where the chamfer front has 2.5 mm at the bottom of its recess. A disk had to be pushed down a shaft narrower than a finger, and v0.45 left the flat front without a finger slot.
+- With a flat front the floppy drive now sits 10 mm further forward, the depth of the recess, in a pocket in the back of the front. The plastic in front of the drive is 2.5 mm, as with the chamfer, and so are the room for the eject button and the distance from the face to the drive.
+- `floppy_finger_slot` now works with a flat front, with the same four values and the same shapes. The message from v0.45 is gone.
+- With a flat front the side panel has the floppy mounting holes 10 mm further forward, and the eject button is 10 mm shorter. Both belong to the front they were made with.
+- The pocket is closed towards the left, so nothing shows from the side. The side panel still swings in from its front edge: the corner of the drive is clear of the pocket at about 7 degrees, and the pocket has 1.5 mm of room where it passes.
+- The default case, with the chamfer, is unchanged. No printed part of it changes. The flat front has not been printed.
+- New picture `images/rook3k_flat_front.png`.
+
 ## v0.45 - A finger slot
 
 - In the assembled case a disk was hard to push all the way in: the slot in the front is 8 mm wide, and a finger does not follow the disk into it.

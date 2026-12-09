@@ -147,7 +147,7 @@ def load_config():
     return cfg, given, folder
 
 
-VERSION = "v0.45"
+VERSION = "v0.46"
 CFG, CFG_GIVEN, CFG_DIR = load_config()      # values, the keys set in the file, and the folder of the file
 FLOPPY = CFG["floppy_legacy_enable"]
 MAINBOARD = CFG["mainboard"]
@@ -424,19 +424,22 @@ INS_EXT = 4.0       # narrower extension behind the insert, so the screw does no
 # Verified with the test gauge against a Chinon FZ-354 without face plate: all three positions fit, hole height 5.0.
 FD_HOLES_Y = [21.0, 81.0, 111.0]
 FD_HOLE_UP = CFG["floppy_mount_hole_height"]   # hole centre above the bottom plate of the drive. 5.0 for a Chinon FZ-354
-FD_GAP = EJECT_HOOK_OUT + EJECT_PLATE_T + 0.4   # front of the drive to the back of the front panel: hook, button and air
+# A flat front is solid where the chamfer front has its recess, so the disk slot would be a shaft as deep as the front
+# is thick. The drive therefore sits further forward by the depth of the recess, in a pocket in the back of the front.
+# The plastic in front of the drive, the eject button and the finger slot are then the same in both fronts.
+FLAT_FRONT = not CFG["chamfer_recess_enable"]
+FD_FORWARD = REC if FLAT_FRONT else 0.0
+FD_GAP = EJECT_HOOK_OUT + EJECT_PLATE_T + 0.4 - FD_FORWARD   # front of the drive to the back of the front panel: hook, button
+                                                             # and air. Negative when the drive stands in the front
+FD_POCKET_SIDE = 0.8    # room round the drive in the pocket of a flat front
+FD_POCKET_SWING = 1.5   # and at the right, where the corner of the drive passes when the side panel swings in
 FD_REAR_HOLE = FD_HOLES_Y[-1]
 # Finger slot: room for a finger at the middle of the disk slot, so a disk can be pushed all the way in.
 # pocket  a recess on each side of the slot that follows the surface, with a ramp down to the edge of the slot, as on
 #         an Amiga 3000
 # ramp    the ramp alone, across the flat bottom of the groove, as on a Checkmate A1500 Plus
 # notch   the slot widened to the width of the groove, right through the front
-# A flat front without the chamfer has no finger slot.
 FINGER = CFG["floppy_finger_slot"] if FLOPPY else "none"
-if not CFG["chamfer_recess_enable"]:
-    if FLOPPY and "floppy_finger_slot" in CFG_GIVEN and FINGER != "none":
-        config_error(f"floppy_finger_slot={FINGER} is not possible with chamfer_recess_enable=false, set it to none")
-    FINGER = "none"
 FINGER_L = CFG["floppy_finger_slot_length"]     # along the disk slot
 FINGER_POCKET_W = 10.0     # the pocket reaches this far out from the edge of the slot
 FINGER_POCKET_D = 1.5      # depth of the pocket below the surface
@@ -578,7 +581,7 @@ def validate_config():
     # a decorative groove lies in its chamfer, and the one at the right clears the eject button
     lo, hi = GROOVE / 2 + DECO_W / 2 + 1.0, GROOVE / 2 + CHAMFER_W - DECO_W / 2 - 1.0
     lo_r = max(lo, EJECT_DX + EJECT_W / 2 + 0.8 + DECO_W / 2 + 1.5) if FLOPPY else lo
-    if FINGER == "pocket":        # the grooves clear the pocket of the finger slot
+    if FINGER == "pocket" and not FLAT_FRONT:        # the grooves clear the pocket of the finger slot
         lo, lo_r = max(lo, FINGER_OUT + DECO_W / 2 + 1.0), max(lo_r, FINGER_OUT + DECO_W / 2 + 1.0)
     for side, low in (("left", lo), ("right", lo_r)):
         off = CFG[f"deco_groove_{side}_offset"]
@@ -759,17 +762,23 @@ def front_panel():
     if FLOPPY:
         # disk slot in the groove
         p = p.cut(box(XC - SLOT_W / 2, XC + SLOT_W / 2, -1, T_FRONT + 1, ZC_SLOT - SLOT_L / 2, ZC_SLOT + SLOT_L / 2))
+        ys = 0.0 if FLAT_FRONT else REC           # the surface round the slot
+        yb = ys + FLOOR                           # and the back of the plastic there
+        if FLAT_FRONT:
+            xl = XC - FD_SLOT_FROM_TOP
+            p = p.cut(box(xl - FD_POCKET_SIDE, xl + FD_H + FD_POCKET_SWING, yb, T_FRONT + 1,
+                          ZC_SLOT - FD_W / 2 - FD_POCKET_SIDE, ZC_SLOT + FD_W / 2 + FD_POCKET_SIDE))
         if FINGER != "none":
             x0 = SLOT_W / 2
             if FINGER == "notch":
-                pts = [(x0 - 1, T_FRONT + 1), (GROOVE / 2, T_FRONT + 1), (GROOVE / 2, -1), (x0 - 1, -1)]
+                pts = [(x0 - 1, yb + 1), (GROOVE / 2, yb + 1), (GROOVE / 2, -1), (x0 - 1, -1)]
             elif FINGER == "ramp":
-                pts = [(x0 - 1, T_FRONT - FINGER_EDGE), (x0, T_FRONT - FINGER_EDGE), (GROOVE / 2, REC), (GROOVE / 2, -1), (x0 - 1, -1)]
+                pts = [(x0 - 1, yb - FINGER_EDGE), (x0, yb - FINGER_EDGE), (GROOVE / 2, ys), (GROOVE / 2, -1), (x0 - 1, -1)]
             else:
                 x1 = FINGER_OUT
-                yc = REC - REC * (x1 - GROOVE / 2) / CHAMFER_W          # the surface of the chamfer at the outer edge
-                pts = [(x0 - 1, T_FRONT - FINGER_EDGE), (x0, T_FRONT - FINGER_EDGE), (x0 + 0.8, REC + FINGER_POCKET_D),
-                       (GROOVE / 2, REC + FINGER_POCKET_D), (x1, yc + FINGER_POCKET_D), (x1, -1), (x0 - 1, -1)]
+                yc = ys if FLAT_FRONT else REC - REC * (x1 - GROOVE / 2) / CHAMFER_W   # the surface at the outer edge
+                pts = [(x0 - 1, yb - FINGER_EDGE), (x0, yb - FINGER_EDGE), (x0 + 0.8, ys + FINGER_POCKET_D),
+                       (GROOVE / 2, ys + FINGER_POCKET_D), (x1, yc + FINGER_POCKET_D), (x1, -1), (x0 - 1, -1)]
             c = (cq.Workplane("XY").polyline(pts).close().extrude(FINGER_L).translate((0, 0, -FINGER_L / 2))
                  .edges("|Y").fillet(FINGER_R))
             for side in (c, c.mirror("YZ")):

@@ -79,7 +79,8 @@ bottom_pad_height=10
 bottom_pad_diameter=18
 
 # --- Front panel ----------------------------------------------------------------
-# The recessed chamfer field with the flat groove. false gives a flat front.
+# The recessed chamfer field with the flat groove. false gives a flat front. With a floppy drive, a flat front
+# has the drive 10 mm further forward, in a pocket in its back, so the side panel and the eject button differ too.
 chamfer_recess_enable=true
 
 # The thin decorative grooves in the chamfers. They need the chamfer recess. Each has a place, in mm from the
@@ -137,7 +138,7 @@ floppy_mount_hole_height=5
 #   ramp    The ramp alone, across the flat bottom of the groove, as on a Checkmate A1500 Plus.
 #   notch   The slot widened to the width of the groove, right through the front.
 #   none    A plain slot.
-# With pocket and ramp the slot keeps its width all the way. Needs chamfer_recess_enable=true.
+# With pocket and ramp the slot keeps its width all the way.
 floppy_finger_slot=pocket
 
 # Length of the finger slot along the disk slot, in mm, between 15 and 44. 30 suits the pocket. The ramp looks
