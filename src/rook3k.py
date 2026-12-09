@@ -232,7 +232,7 @@ INS_DEPTH = CFG["heatinsert_depth"]     # hole depth, with room in front of the 
 INS_WALL = CFG["heatinsert_wall_thickness"]
 INS_BOSS_R = max(4.0, INS_D / 2 + INS_WALL)    # radius of round bosses that hold an insert
 INS_EXT = 4.0       # narrower extension behind the insert, so the screw does not bottom out
-CLEAR = 3.4         # clearance hole for a screw
+SCREW_HOLE_D = 3.4         # clearance hole for a screw
 # Every screw in the case is M3 x 6 with a cylinder head: 3 mm of material under the head and 3 mm in the insert.
 HEAD_D, HEAD_H = 6.5, 3.0          # counterbore for the screw head (heads up to 6 mm), and the head height
 UNDER_HEAD = 3.0                   # material left under a screw head
@@ -327,8 +327,8 @@ BTN_GUIDE_R = 0.6
 BTN_FOOT_GAP = 0.6
 BTN_BOSS_R = 2.75          # boss round the cross socket, the 5.5 mm of a keycap post, which also fits stems with walls
 BTN_FACE_CH = 0.5          # chamfer round the face of the button, which is printed face down: takes the elephant foot
-FOOT_T = 3.0        # foot of the button behind the front panel
-BOSS_L = 4.0        # boss with a cross socket for the switch stem
+BTN_FOOT_T = 3.0        # foot of the button behind the front panel
+BTN_BOSS_L = 4.0        # boss with a cross socket for the switch stem
 # MX switches behind the buttons, common MX footprint. Plate cut-out and fit verified in a test print of the U-bracket
 MX_BODY = 15.6      # housing, square
 MX_CUT = 14.0       # cut-out in the switch plate
@@ -353,7 +353,7 @@ if len(FRONT_BUTTONS) == 2:
     MX_Z = [27.5, 11.5]               # upper and lower switch. 16 mm between centres
 else:
     MX_Z = [BADGE_Z + BTN_EDGE + l / 2 for l in BTN_LENGTHS]     # a single switch sits centred behind its button
-Y_MX_TOP = T_FRONT + FOOT_T + BOSS_L           # top of the housing
+Y_MX_TOP = T_FRONT + BTN_FOOT_T + BTN_BOSS_L           # top of the housing
 Y_MX_PLATE = Y_MX_TOP + MX_TOP                 # front face of the switch plate
 Y_MX_END = Y_MX_PLATE + MX_BELOW + MX_PINS     # pin tips
 # the lower front rib stops here to make room for the switches
@@ -520,7 +520,7 @@ VGA_SCREW_PITCH, VGA_SCREW_D = 25.0, 3.2                  # the two screw holes 
 # recess for the housing of the panel connector, and the material left. 1.5 was too thick; 1.2, 1.0 and 0.8 all fit
 # in the test gauge
 VGA_REC_W, VGA_REC_H, VGA_REC_LEFT = 32.6 + 0.6, 12.7 + 0.6, CFG["back_port_vga_rim_thickness"]
-VGA_TEST_LEFT = [1.2, 1.0, 0.8]    # the three thicknesses in the test gauge
+VGA_REC_LEFT_TEST = [1.2, 1.0, 0.8]    # the three thicknesses in the test gauge
 
 # ---- floppy drive, standard 3.5", with its eject button, finger slot and shelf
 FD_W, FD_H, FD_L = 101.6, 25.4, 129.0   # length = 21 + 60 + 30 + 18, measured with calipers
@@ -532,7 +532,7 @@ FD_HOLES_Y = [21.0, 81.0, 111.0]
 # hole centre above the bottom plate of the drive. 5.0 for a Chinon FZ-354
 FD_HOLE_UP = CFG["floppy_mount_hole_height"]
 FD_REAR_HOLE = FD_HOLES_Y[-1]
-TEST_UPS = [5.0, 5.5, 6.0]         # the hole heights in the test gauge, front to rear
+FD_HOLE_UPS_TEST = [5.0, 5.5, 6.0]         # the hole heights in the test gauge, front to rear
 # Eject button for a Chinon FZ-354 without face plate. The drive has a sheet metal hook instead of a button: a strip
 # 24.81 wide and 5.0 high, bent down from the disk tray, with a 9.93 x 1.49 tongue on its upper edge between two legs
 # that leave a 16.66 wide opening. The button sits on the hook like a saddle: a lip goes down behind the strip and the
@@ -870,14 +870,14 @@ def button_layout():
 def button(i):
     """Button i, with a foot and a boss for the MX stem. Printed with the front face down."""
     (x0, x1, z0, z1) = button_layout()[1][i]
-    b = box(x0, x1, -BTN_OUT, T_FRONT + FOOT_T, z0, z1).faces("<Y").chamfer(BTN_FACE_CH)
+    b = box(x0, x1, -BTN_OUT, T_FRONT + BTN_FOOT_T, z0, z1).faces("<Y").chamfer(BTN_FACE_CH)
     # the foot reaches a little past the button below and above, and less towards the other button
     below = 1.3 if i == 1 else 0.8
     above = 0.8 if i == 1 else 1.3
     foot_x0 = min(x0 - 1.3, MX_X - 4.0)
     # the foot is flush with the side of the button nearest the wall, so the button can be printed lying on that side
-    b = b.union(box(foot_x0, x1, T_FRONT + BTN_FOOT_GAP, T_FRONT + FOOT_T, z0 - below, z1 + above))
-    b = b.union(cyl((MX_X, T_FRONT + FOOT_T, MX_Z[i]), (0, 1, 0), BTN_BOSS_R, BOSS_L))
+    b = b.union(box(foot_x0, x1, T_FRONT + BTN_FOOT_GAP, T_FRONT + BTN_FOOT_T, z0 - below, z1 + above))
+    b = b.union(cyl((MX_X, T_FRONT + BTN_FOOT_T, MX_Z[i]), (0, 1, 0), BTN_BOSS_R, BTN_BOSS_L))
     # cross socket for the stem of the switch
     for (dx, dz) in ((2.1, 0.7), (0.7, 2.1)):
         b = b.cut(box(MX_X - dx, MX_X + dx, Y_MX_TOP - MX_STEM - 0.1, Y_MX_TOP + 1, MX_Z[i] - dz, MX_Z[i] + dz))
@@ -1098,7 +1098,7 @@ def cut_rib_screws(u):
             if iy == 0:
                 # front: screw from the inside through the rib, with the head sunk so 3 mm is left under it
                 for x in FRONT_SCREW_X:
-                    u = u.cut(cyl((x, y0 - 1, z), (0, 1, 0), CLEAR / 2, RIB_D + 2))
+                    u = u.cut(cyl((x, y0 - 1, z), (0, 1, 0), SCREW_HOLE_D / 2, RIB_D + 2))
                     u = u.cut(cyl((x, y0 + UNDER_HEAD, z), (0, 1, 0), HEAD_D / 2, RIB_D - UNDER_HEAD + 1))
             else:
                 # rear: a pocket for the boss on the rear panel, and a screw from the inside through the web that is
@@ -1106,7 +1106,7 @@ def cut_rib_screws(u):
                 for x in REAR_SCREW_X:
                     w = REAR_BOSS_W / 2 + REAR_BOSS_CLEAR
                     u = u.cut(box(x - w, x + w, y0 + UNDER_HEAD, y1 + 0.1, z0, z1))
-                    u = u.cut(cyl((x, y0 - 1, z), (0, 1, 0), CLEAR / 2, UNDER_HEAD + 2))
+                    u = u.cut(cyl((x, y0 - 1, z), (0, 1, 0), SCREW_HOLE_D / 2, UNDER_HEAD + 2))
     return u
 
 
@@ -1168,9 +1168,9 @@ def cut_foot_screw_holes(u):
         return u
     for (across, y) in FOOT_SCREWS:
         if DESKTOP:
-            u = u.cut(cyl((W + 1, y, across), (-1, 0, 0), CLEAR / 2, T + 2))
+            u = u.cut(cyl((W + 1, y, across), (-1, 0, 0), SCREW_HOLE_D / 2, T + 2))
         else:
-            u = u.cut(cyl((across, y, -1), (0, 0, 1), CLEAR / 2, T + 2))
+            u = u.cut(cyl((across, y, -1), (0, 0, 1), SCREW_HOLE_D / 2, T + 2))
     return u
 
 
@@ -1198,9 +1198,9 @@ def add_side_screws(s):
             hz = RIB_H / 2 - 0.2
             s = s.union(box(T - 0.1, SIDE_BOSS_X1, y - 5.3, y + 5.3, z - hz, z + hz))
             s = s.cut(cyl((-1, y, z), (1, 0, 0), HEAD_D / 2, 1 + SIDE_CB))
-            s = s.cut(cyl((-1, y, z), (1, 0, 0), CLEAR / 2, SIDE_BOSS_X1 + 2))
+            s = s.cut(cyl((-1, y, z), (1, 0, 0), SCREW_HOLE_D / 2, SIDE_BOSS_X1 + 2))
             # two stepped layers above the counterbore, so its ceiling prints as plain bridges without supports
-            r, c = HEAD_D / 2, CLEAR / 2
+            r, c = HEAD_D / 2, SCREW_HOLE_D / 2
             s = s.cut(box(SIDE_CB - 0.01, SIDE_CB + 0.2, y - r, y + r, z - c, z + c))
             s = s.cut(box(SIDE_CB + 0.19, SIDE_CB + 0.4, y - c, y + c, z - c, z + c))
     return s
@@ -1213,7 +1213,7 @@ def add_ssd_ears(s):
         z = SSD_Z0 + SSD_L - dz
         for y in (SSD_Y0 - SSD_GAP - SSD_EAR_T, SSD_Y1 + SSD_GAP):
             ear = box(T - 0.1, x_hole + 3.5, y, y + SSD_EAR_T, z - SSD_EAR_W / 2, z + SSD_EAR_W / 2)
-            s = s.union(ear.cut(cyl((x_hole, y - 1, z), (0, 1, 0), CLEAR / 2, SSD_EAR_T + 2)))
+            s = s.union(ear.cut(cyl((x_hole, y - 1, z), (0, 1, 0), SCREW_HOLE_D / 2, SSD_EAR_T + 2)))
     return s
 
 
@@ -1229,7 +1229,7 @@ def floppy_shelf():
     x_hole = drive.xmax - FD_HOLE_UP
     for hole_y in FD_HOLES_Y:
         y = T_FRONT + FD_GAP + hole_y
-        shelf = shelf.cut(cyl((x_hole, y, z_top - SHELF_T - 1), (0, 0, 1), CLEAR / 2, SHELF_T + 2))
+        shelf = shelf.cut(cyl((x_hole, y, z_top - SHELF_T - 1), (0, 0, 1), SCREW_HOLE_D / 2, SHELF_T + 2))
         shelf = shelf.cut(cyl((x_hole, y, z_top - SHELF_T - 1), (0, 0, 1), 3.2, 1.0 + 1.8))   # counterbore for the head
     return shelf
 
@@ -1264,7 +1264,7 @@ def cut_dsub(p, sx, sy, pitch):
               .translate((0, Y_TUBE1, 0)))
     if IO.jack_screw_holes:
         for dz in (-pitch / 2, pitch / 2):
-            p = p.cut(cyl((x, REAR_CUT_Y0, z + dz), (0, 1, 0), CLEAR / 2, T_REAR + 2))
+            p = p.cut(cyl((x, REAR_CUT_Y0, z + dz), (0, 1, 0), SCREW_HOLE_D / 2, T_REAR + 2))
     return p
 
 
@@ -1358,7 +1358,7 @@ def cut_power_inlet(p):
         p = p.cut(opening.edges("|Y").fillet(2.0))
         for dx in (-FLEX_W / 2 + 4.4, FLEX_W / 2 - 4.4):
             for dz in (-16.0, 16.0):
-                p = p.cut(cyl((xc + dx, y0, zc + dz), (0, 1, 0), CLEAR / 2, T_REAR + 2))
+                p = p.cut(cyl((xc + dx, y0, zc + dz), (0, 1, 0), SCREW_HOLE_D / 2, T_REAR + 2))
     elif CFG["back_port_dc_enable"]:
         # DC jack to the left of the mainboard, with a recess on the inside for its nut
         p = p.cut(cyl((DC_X, y0, DC_Z), (0, 1, 0), DC_D / 2, T_REAR + 2))
@@ -1427,7 +1427,7 @@ def zorro_cover(i):
     k = 0.25
     h = ZORRO_OPEN_W / 2 - k
     c = c.union(box(ZORRO_X0 + k, ZORRO_X1 - k, yi - 0.1, yi + T_REAR - 0.4, zp - h, zp + h))
-    c = c.cut(cyl((LIP_X0 - tt - 1, yi - LIP_HOLE_IN, zp + LIP_HOLE_DZ), (1, 0, 0), CLEAR / 2, tt + 2))
+    c = c.cut(cyl((LIP_X0 - tt - 1, yi - LIP_HOLE_IN, zp + LIP_HOLE_DZ), (1, 0, 0), SCREW_HOLE_D / 2, tt + 2))
     return c
 
 
@@ -1652,7 +1652,7 @@ def floppy_test_gauge():
     # each hole has its own height above the bottom plate, so one print settles the height: front 5.0, middle 5.5,
     # rear 6.0
     # the number of notches in the outer edge at a hole shows which one it is (1, 2, 3)
-    for i, (hy, up) in enumerate(zip(FD_HOLES_Y, TEST_UPS)):
+    for i, (hy, up) in enumerate(zip(FD_HOLES_Y, FD_HOLE_UPS_TEST)):
         p = p.cut(cyl((up, hy, -1), (0, 0, 1), 1.6, 5.0))
         for k in range(i + 1):
             yn = 3.0 * (k - i / 2.0)
@@ -1665,9 +1665,9 @@ def vga_test_gauge():
     the panel connector fits. Printed with the outside face down. The notches at the edge count 1, 2, 3 from the bottom.
     Local coordinates: x across, y through the plate with the outside face at 0, z up."""
     w, pitch = VGA_REC_W + 12.0, VGA_REC_H + 5.0
-    p = box(0, w, 0, T_REAR, 0, len(VGA_TEST_LEFT) * pitch + 5.0)
+    p = box(0, w, 0, T_REAR, 0, len(VGA_REC_LEFT_TEST) * pitch + 5.0)
     xc = (w - 4.0) / 2
-    for i, left in enumerate(VGA_TEST_LEFT):
+    for i, left in enumerate(VGA_REC_LEFT_TEST):
         zc = 5.0 + VGA_REC_H / 2 + i * pitch
         p = cut_vga(p, xc, zc, recess_y=(left, T_REAR + 1), through_y=(-1, T_REAR + 1))
         for k in range(i + 1):

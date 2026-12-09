@@ -89,14 +89,14 @@ def worker(config_dir):
         # a cut-out for the custom Zorro slot, in the coordinates of the slot template
         cut = cq.Workplane("XY").box(20.0, 8.0, 5.0, centered=False).translate((10.0, 3.0, -1.0))
         cq.exporters.export(cut, os.path.join(config_dir, "custom2.step"))
-    import rook3k as m
-    m.check_clearances()
-    shapes = {name: part.build() for name, part in m.PARTS.items()}
-    shapes["zorro_slot_template"] = m.zorro_slot_template()
-    shapes.update({ref.name: ref.shape for ref in m.reference_volumes()})
-    shapes.update({f"REF_foot_screw{i + 1}": head for i, head in enumerate(m.ref_foot_screws())})
-    shapes.update(m.test_parts())
-    constants = {k: plain(v) for k, v in vars(m).items() if k.isupper() and not k.startswith("_")}
+    import rook3k as rook
+    rook.check_clearances()
+    shapes = {name: part.build() for name, part in rook.PARTS.items()}
+    shapes["zorro_slot_template"] = rook.zorro_slot_template()
+    shapes.update({ref.name: ref.shape for ref in rook.reference_volumes()})
+    shapes.update({f"REF_foot_screw{i + 1}": head for i, head in enumerate(rook.ref_foot_screws())})
+    shapes.update(rook.test_parts())
+    constants = {k: plain(v) for k, v in vars(rook).items() if k.isupper() and not k.startswith("_")}
     constants = {k: v for k, v in constants.items() if v is not None and k not in ("ROOT", "CFG_DIR")}
     print("RESULT " + json.dumps({"shapes": {k: fingerprint(s) for k, s in shapes.items()}, "constants": constants}))
 
